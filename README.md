@@ -1,5 +1,11 @@
 # Raider Tracker Fitness App
 
+## Requirements
+
+(Specifications)[https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC]
+
+(Requirements/Testing Status)[https://raidermailwright-my.sharepoint.com/:x:/g/personal/badenhop_6_wright_edu/IQAhMFn2LqLjTKRFBVImyXfBAcvmHKr8TthdMVRfHnp0wrE?e=hlRgDa]
+
 ## Setup
 
 The setup scripts create a python virtual environment to install the dependencies for this project into.
