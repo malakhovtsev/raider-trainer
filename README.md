@@ -6,6 +6,8 @@
 
 [Requirements/Testing Status](https://raidermailwright-my.sharepoint.com/:x:/g/personal/tuttle_36_wright_edu/IQC4ZmQR85bhQ63KceuUriMUAS8svIz4QiC5Vkd7o-kPxJg?e=vE5M2b)
 
+[Use Case Diagrams](https://raidermailwright-my.sharepoint.com/:u:/g/personal/tuttle_36_wright_edu/IQCN5t60JDIkQ7q1LHa4ugUEAV7ujp2ZrPL_AX3EnewOHQc?e=GMwqTW)
+
 ## Setup
 
 The setup scripts create a python virtual environment to install the dependencies for this project into.
