@@ -4,7 +4,7 @@
 
 [Specifications](https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC)
 
-[Requirements/Testing Status](https://raidermailwright-my.sharepoint.com/:x:/g/personal/badenhop_6_wright_edu/IQAhMFn2LqLjTKRFBVImyXfBAcvmHKr8TthdMVRfHnp0wrE?e=hlRgDa)
+[Requirements/Testing Status](https://raidermailwright-my.sharepoint.com/:x:/g/personal/tuttle_36_wright_edu/IQC4ZmQR85bhQ63KceuUriMUAS8svIz4QiC5Vkd7o-kPxJg?e=vE5M2b)
 
 ## Setup
 
