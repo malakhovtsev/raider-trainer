@@ -1,5 +1,5 @@
 
-from PyQt6.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QPushButton, QGroupBox, QGridLayout
+from PyQt6.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QPushButton, QGroupBox, QGridLayout, QLabel
 from PyQt6.QtCore import Qt
 
 from __init__ import STYLESHEETS_PATH
@@ -18,6 +18,10 @@ class LoginScreen(QWidget):
         login_screen_layout.addWidget(login_area, 0, 0, Qt.AlignmentFlag.AlignCenter)
         login_area.setLayout(login_area_layout)
 
+        login_area_header = QLabel("<h1>Log In</h1>")
+        login_area_header.setObjectName("Header")
+        login_area_header.setAutoFillBackground(False)
+
         username_text_input = QLineEdit()
         username_text_input.setPlaceholderText("Username")
         username_text_input.setMaxLength(12)
@@ -33,6 +37,7 @@ class LoginScreen(QWidget):
         create_account_button = QPushButton(text="Create Account")
         create_account_button.clicked.connect(navigate_to_create_account_screen)
 
+        login_area_layout.addWidget(login_area_header)
         login_area_layout.addWidget(username_text_input)
         login_area_layout.addWidget(password_text_input)
         login_area_layout.addWidget(login_button)
