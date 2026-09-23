@@ -1,0 +1,27 @@
+QWidget {
+    background-color: #cdd;
+}
+
+QFrame#HeaderBar {
+    background-color: #f0f;
+}
+
+QFrame#HeaderBar * {
+    color: #fff;
+    background-color: #f0f;
+    margin: 40px;
+}
+
+#HomeMenu > QPushButton {
+    width: auto;
+    height: 100%;
+    margin: 0;
+    background-color: #eee;
+}
+
+* {
+    color: #000;
+    margin: 0;
+    padding: 0;
+    border-radius: 10px;
+}
