@@ -10,6 +10,12 @@
 
 [Use Case Diagrams](https://raidermailwright-my.sharepoint.com/:u:/g/personal/tuttle_36_wright_edu/IQCN5t60JDIkQ7q1LHa4ugUEAV7ujp2ZrPL_AX3EnewOHQc?e=GMwqTW)
 
+## Flowchart
+
+Flowchart/diagram of planned architecture of the app
+
+![Raider Trainer flowchart](docs/images/raider-trainer-flowchart.png)
+
 ## Setup
 
 The setup scripts create a python virtual environment to install the dependencies for this project into.
