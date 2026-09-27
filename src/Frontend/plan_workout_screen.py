@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QWidget, QGroupBox, QGridLayout, QHBoxLayout, QVBoxL
 from PyQt6.QtCore import Qt
 
 class PlanWorkoutScreen(QWidget):
-    def __init__(self, options, plans, start_available, navigate_home, select_preset, start_workout):
+    def __init__(self, options, plans, start_available, navigate_home, select_preset, start_workout, use_option, remove_plan):
         super().__init__()
 
         pws_full, pws_full_l = self, QGridLayout()
@@ -24,15 +24,16 @@ class PlanWorkoutScreen(QWidget):
         pws_full_l.addWidget(pws_content_box, 0, 0, Qt.AlignmentFlag.AlignCenter)
 
         pws_content_box.setLayout(pws_content_box_l)
+        pws_content_box.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         pws_content_box_l.addWidget(pws_plan_box)
         pws_content_box_l.addWidget(pws_center_col)
         pws_content_box_l.addWidget(pws_options_box)
 
         self.options_box = pws_options_box
-        self.set_options(options)
+        self.set_options(options, use_option)
 
         self.plan_box = pws_plan_box
-        self.set_plans(plans)
+        self.set_plans(plans, remove_plan)
 
         self.start_button = pws_start_btn
         self.set_start_available(start_available)
@@ -50,11 +51,11 @@ class PlanWorkoutScreen(QWidget):
             options_box_l.addWidget(self.workout_options_box_item(option, index, use_option))
         options_box_l.addStretch()
 
-    def set_options(self, plans, remove_plan):
+    def set_plans(self, plans, remove_plan):
         plan_box_l = QVBoxLayout()
         self.plan_box.setLayout(plan_box_l)
-        for plan in plans:
-            plan_box_l.addWidget(self.workout_plans_box_item(plan, remove_plan))
+        for index, plan in enumerate(plans):
+            plan_box_l.addWidget(self.workout_plans_box_item(plan, index, remove_plan))
         plan_box_l.addStretch()
 
     def set_start_available(self, available):

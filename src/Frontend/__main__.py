@@ -7,6 +7,7 @@ from login_screen import LoginScreen
 from create_account import CreateAccountScreen
 from home_screen import HomeScreen
 from admin_screen import AdminScreen
+from plan_workout_screen import PlanWorkoutScreen
 from __init__ import STYLESHEETS_PATH
 
 class RaiderTrainerFrontend(QMainWindow):
@@ -41,7 +42,7 @@ class RaiderTrainerFrontend(QMainWindow):
 
     def navigate_to_home_screen(self):
         self.setCentralWidget(HomeScreen(
-            lambda: print("Navigate to new routine screen"),
+            self.navigate_to_plan_workout_screen,
             lambda: print("Navigate to saved routines screen"),
             self.navigate_to_login_screen
         ))
@@ -54,6 +55,18 @@ class RaiderTrainerFrontend(QMainWindow):
 
     def attempt_unlock_user(self, username):
         print(f"Attempt unlock user: {username}")
+
+    def navigate_to_plan_workout_screen(self):
+        self.setCentralWidget(PlanWorkoutScreen(
+            ["Crunch", "Extension", "Rest"],
+            ["Example Plan"],
+            False,
+            self.navigate_to_home_screen,
+            lambda: print("Navigate to select preset screen"),
+            lambda: print("Navigate to workout screen"),
+            lambda i: print(f"Use option {i}"),
+            lambda i: print(f"Remove plan {i}")
+        ))
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
