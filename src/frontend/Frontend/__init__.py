@@ -1,2 +1,2 @@
 
-STYLESHEETS_PATH = "src/Frontend/"
+STYLESHEETS_PATH = "src/frontend/"
