@@ -31,7 +31,7 @@ class HomeScreen(QWidget):
         menu_item_saved_routines.clicked.connect(navigate_saved_routines)
 
         menu_item_log_out = QPushButton("Log In")
-        if not is_logged_in:
+        if is_logged_in:
             menu_item_log_out.setText("Log Out")
         menu_item_log_out.clicked.connect(navigate_to_log_in)
 
