@@ -1,3 +1,6 @@
 # Python bytecode / cache
 __pycache__/
 *.pyc
+
+# Local database
+raider.db
