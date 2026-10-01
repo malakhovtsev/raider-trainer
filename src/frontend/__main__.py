@@ -13,38 +13,48 @@ from __init__ import STYLESHEETS_PATH
 class RaiderTrainerFrontend(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.logged_in = False
         self.setWindowTitle("Raider Trainer")
 
         with open(STYLESHEETS_PATH + "window.qss") as stylesheet:
             self.setStyleSheet(stylesheet.read())
 
-        self.navigate_to_login_screen()
+        self.navigate_to_home_screen()
 
         self.show()
 
     def navigate_to_login_screen(self):
+        self.logged_in = False
         self.setCentralWidget(LoginScreen(
             self.attempt_login,
-            self.navigate_to_create_account_screen
+            self.navigate_to_create_account_screen,
+            self.navigate_to_home_screen
         ))
 
     def attempt_login(self, username, password):
         print(f"Attempt login: ({username}, {password})")
         if username == "user":
+            self.logged_in = True
             self.navigate_to_home_screen()
         if username == "admin":
             self.navigate_to_admin_screen()
 
     def navigate_to_create_account_screen(self):
         self.setCentralWidget(CreateAccountScreen(
-            lambda u, p, c : print(f"Attempt create account: ({u, p, c})")
+            self.attempt_create_account,
+            self.navigate_to_login_screen
         ))
+
+    def attempt_create_account(self, username, password, confirm_password):
+        self.logged_in = True
+        self.navigate_to_home_screen()
 
     def navigate_to_home_screen(self):
         self.setCentralWidget(HomeScreen(
             self.navigate_to_plan_workout_screen,
             lambda: print("Navigate to saved routines screen"),
-            self.navigate_to_login_screen
+            self.navigate_to_login_screen,
+            self.logged_in
         ))
 
     def navigate_to_admin_screen(self):

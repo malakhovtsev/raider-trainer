@@ -5,7 +5,7 @@ from PyQt6.QtCore import Qt
 from __init__ import STYLESHEETS_PATH
 
 class LoginScreen(QWidget):
-    def __init__(self, attempt_login, navigate_to_create_account_screen):
+    def __init__(self, attempt_login, navigate_to_create_account_screen, navigate_home):
         super().__init__()
 
         login_screen_layout = QGridLayout(self)
@@ -37,8 +37,12 @@ class LoginScreen(QWidget):
         create_account_button = QPushButton(text="Create Account")
         create_account_button.clicked.connect(navigate_to_create_account_screen)
 
+        home_button = QPushButton(text="Return to Home")
+        home_button.clicked.connect(navigate_home)
+
         login_area_layout.addWidget(login_area_header)
         login_area_layout.addWidget(username_text_input)
         login_area_layout.addWidget(password_text_input)
         login_area_layout.addWidget(login_button)
         login_area_layout.addWidget(create_account_button)
+        login_area_layout.addWidget(home_button)

@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFrame, QPushButt
 from __init__ import STYLESHEETS_PATH
 
 class HomeScreen(QWidget):
-    def __init__(self, navigate_new_routine, navigate_saved_routines, log_out):
+    def __init__(self, navigate_new_routine, navigate_saved_routines, navigate_to_log_in, is_logged_in):
         super().__init__()
 
         with open(STYLESHEETS_PATH + "home_screen.qss") as stylesheet:
@@ -27,11 +27,13 @@ class HomeScreen(QWidget):
         menu_item_start_routine = QPushButton("Start Routine")
         menu_item_start_routine.clicked.connect(navigate_new_routine)
 
-        menu_item_saved_routines = QPushButton("Saved Routines")
+        menu_item_saved_routines = QPushButton("Saved Data")
         menu_item_saved_routines.clicked.connect(navigate_saved_routines)
 
-        menu_item_log_out = QPushButton("Log Out")
-        menu_item_log_out.clicked.connect(log_out)
+        menu_item_log_out = QPushButton("Log In")
+        if not is_logged_in:
+            menu_item_log_out.setText("Log Out")
+        menu_item_log_out.clicked.connect(navigate_to_log_in)
 
         self.setLayout(home_screen_layout)
         home_screen_layout.addWidget(header_bar)
