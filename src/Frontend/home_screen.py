@@ -1,0 +1,46 @@
+
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFrame, QPushButton, QLabel
+
+from __init__ import STYLESHEETS_PATH
+
+class HomeScreen(QWidget):
+    def __init__(self, navigate_new_routine, navigate_saved_routines, log_out):
+        super().__init__()
+
+        with open(STYLESHEETS_PATH + "home_screen.qss") as stylesheet:
+            self.setStyleSheet(stylesheet.read())
+
+        home_screen_layout = QVBoxLayout()        
+
+        header_bar = QFrame()
+        header_bar.setObjectName("HeaderBar")
+
+        header_bar_layout = QHBoxLayout()
+
+        header_text = QLabel("<h1>Raider Trainer</h1>")
+
+        home_menu = QFrame()
+        home_menu.setObjectName("HomeMenu")
+
+        home_menu_layout = QVBoxLayout()
+
+        menu_item_start_routine = QPushButton("Start Routine")
+        menu_item_start_routine.clicked.connect(navigate_new_routine)
+
+        menu_item_saved_routines = QPushButton("Saved Routines")
+        menu_item_saved_routines.clicked.connect(navigate_saved_routines)
+
+        menu_item_log_out = QPushButton("Log Out")
+        menu_item_log_out.clicked.connect(log_out)
+
+        self.setLayout(home_screen_layout)
+        home_screen_layout.addWidget(header_bar)
+        home_screen_layout.addWidget(home_menu)
+
+        header_bar.setLayout(header_bar_layout)
+        header_bar_layout.addWidget(header_text)
+
+        home_menu.setLayout(home_menu_layout)
+        home_menu_layout.addWidget(menu_item_start_routine)
+        home_menu_layout.addWidget(menu_item_saved_routines)
+        home_menu_layout.addWidget(menu_item_log_out)

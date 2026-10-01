@@ -1,0 +1,8 @@
+* {
+    color: #000;
+}
+
+QGroupBox {
+    width: 100%;
+    height: 100%;
+}

@@ -1,14 +1,26 @@
 # Raider Tracker Fitness App
 
-### [Website Overview](https://malakhovtsev.github.io/raider-trainer-website/)
+An App to track your exercising.
+
+## Website
+- [Live](https://malakhovtsev.github.io/raider-trainer-website/) 
+- [Repository](https://github.com/malakhovtsev/raider-trainer-website)
 
 ## Requirements
 
-[Specifications](https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC)
+- [Specifications](https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC)
 
-[Requirements/Testing Status](https://raidermailwright-my.sharepoint.com/:x:/g/personal/tuttle_36_wright_edu/IQC4ZmQR85bhQ63KceuUriMUAS8svIz4QiC5Vkd7o-kPxJg?e=vE5M2b)
+- Requirements/Testing Status 
+    - [in Excel](https://raidermailwright-my.sharepoint.com/:x:/g/personal/tuttle_36_wright_edu/IQC4ZmQR85bhQ63KceuUriMUAS8svIz4QiC5Vkd7o-kPxJg?e=vE5M2b) 
+    - [Markdown Version](/docs/Requirements.md)
 
-[Use Case Diagrams](https://raidermailwright-my.sharepoint.com/:u:/g/personal/tuttle_36_wright_edu/IQCN5t60JDIkQ7q1LHa4ugUEAV7ujp2ZrPL_AX3EnewOHQc?e=GMwqTW)
+- [Use Case Diagrams](https://raidermailwright-my.sharepoint.com/:u:/g/personal/tuttle_36_wright_edu/IQCN5t60JDIkQ7q1LHa4ugUEAV7ujp2ZrPL_AX3EnewOHQc?e=GMwqTW)
+
+## Flowchart
+
+Flowchart/diagram of planned architecture of the app
+
+![Raider Trainer flowchart](docs/images/raider-trainer-flowchart.png)
 
 ## Setup
 

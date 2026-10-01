@@ -1,0 +1,11 @@
+QWidget {
+    background-color: #fff;
+}
+
+QGroupBox {
+    padding: 40px;
+}
+
+* {
+    color: #000;
+}
