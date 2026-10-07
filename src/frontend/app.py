@@ -68,7 +68,7 @@ class RaiderTrainerFrontend(QMainWindow):
         result = self.auth_service.login(username, password)
         if result.ok:
             self.user = result.user
-            if result.user_is_admin:
+            if result.user.is_admin:
                 self.navigate_to_admin_screen()
             else:
                 self.navigate_to_home_screen()
@@ -89,6 +89,8 @@ class RaiderTrainerFrontend(QMainWindow):
         if result.ok:
             self.user = result.user
             self.navigate_to_home_screen()
+        else:
+            print(result.message)
 
     def navigate_to_home_screen(self):
         self.setCentralWidget(HomeScreen(
