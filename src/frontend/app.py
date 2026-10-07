@@ -21,7 +21,6 @@ from frontend.__init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH
 class RaiderTrainerFrontend(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.logged_in = False
         self.setWindowTitle("Raider Trainer")
 
         with open(STYLESHEETS_PATH + "window.qss") as stylesheet:
@@ -55,12 +54,15 @@ class RaiderTrainerFrontend(QMainWindow):
                 screen.send_webcam_frame(camera_frame_image)
         
     def navigate_to_login_screen(self):
-        self.logged_in = False
         self.setCentralWidget(LoginScreen(
             self.attempt_login,
             self.navigate_to_create_account_screen,
             self.navigate_to_home_screen
         ))
+
+    def log_out(self):
+        self.user = None
+        self.navigate_to_home_screen()
 
     def attempt_login(self, username, password):
         result = self.auth_service.login(username, password)
@@ -80,25 +82,31 @@ class RaiderTrainerFrontend(QMainWindow):
         ))
 
     def attempt_create_account(self, username, password, confirm_password):
-        self.logged_in = True
-        self.navigate_to_home_screen()
+        if not password == confirm_password:
+            print("Passwords do not match.")
+            return
+        result = self.auth_service.register(username, password)
+        if result.ok:
+            self.user = result.user
+            self.navigate_to_home_screen()
 
     def navigate_to_home_screen(self):
         self.setCentralWidget(HomeScreen(
             self.navigate_to_plan_workout_screen,
             lambda: print("Navigate to saved routines screen"),
             self.navigate_to_login_screen,
-            self.logged_in
+            self.log_out,
+            self.user != None
         ))
 
     def navigate_to_admin_screen(self):
         self.setCentralWidget(AdminScreen(
-            ["Fern", "Andrii", "Nate"],
-            self.attempt_unlock_user
+            self.auth_service.list_users(),
+            self.attempt_unlock_user,
         ))
 
     def attempt_unlock_user(self, username):
-        print(f"Attempt unlock user: {username}")
+        self.auth_service.unlock_user(username)
 
     def navigate_to_plan_workout_screen(self):
         self.setCentralWidget(PlanWorkoutScreen(
