@@ -1,5 +1,7 @@
 #!.venv/bin/python
 
+from auth.core import AuthService, UserRepository
+
 from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QFont
@@ -24,6 +26,10 @@ class RaiderTrainerFrontend(QMainWindow):
 
         with open(STYLESHEETS_PATH + "window.qss") as stylesheet:
             self.setStyleSheet(stylesheet.read())
+
+        self.auth_service = AuthService(UserRepository())
+
+        self.user = None
 
         self.timer = QTimer()
         self.timer.setInterval(100)
@@ -57,12 +63,15 @@ class RaiderTrainerFrontend(QMainWindow):
         ))
 
     def attempt_login(self, username, password):
-        print(f"Attempt login: ({username}, {password})")
-        if username == "user":
-            self.logged_in = True
-            self.navigate_to_home_screen()
-        if username == "admin":
-            self.navigate_to_admin_screen()
+        result = self.auth_service.login(username, password)
+        if result.ok:
+            self.user = result.user
+            if result.user_is_admin:
+                self.navigate_to_admin_screen()
+            else:
+                self.navigate_to_home_screen()
+        else:
+            print(result.message)
 
     def navigate_to_create_account_screen(self):
         self.setCentralWidget(CreateAccountScreen(
