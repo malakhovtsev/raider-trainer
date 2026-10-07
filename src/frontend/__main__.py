@@ -1,6 +1,7 @@
 #!.venv/bin/python
 
 from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout
+from PyQt6.QtCore import QTimer
 import sys
 
 from login_screen import LoginScreen
@@ -8,6 +9,7 @@ from create_account import CreateAccountScreen
 from home_screen import HomeScreen
 from admin_screen import AdminScreen
 from plan_workout_screen import PlanWorkoutScreen
+from workout_screen import WorkoutScreen
 from __init__ import STYLESHEETS_PATH
 
 class RaiderTrainerFrontend(QMainWindow):
@@ -19,9 +21,19 @@ class RaiderTrainerFrontend(QMainWindow):
         with open(STYLESHEETS_PATH + "window.qss") as stylesheet:
             self.setStyleSheet(stylesheet.read())
 
+        self.timer = QTimer()
+        self.timer.setInterval(100)
+        self.timer.setSingleShot(False)
+        self.timer.timeout.connect(self.process)
+        self.timer.start()
+
         self.navigate_to_home_screen()
 
         self.show()
+
+    def process(self):
+        print("process")
+        pass
 
     def navigate_to_login_screen(self):
         self.logged_in = False
@@ -77,6 +89,9 @@ class RaiderTrainerFrontend(QMainWindow):
             lambda i: print(f"Use option {i}"),
             lambda i: print(f"Remove plan {i}")
         ))
+
+    def navigate_to_workout_screen(self):
+        self.setCentralWidget(WorkoutScreen())
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
