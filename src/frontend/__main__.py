@@ -3,6 +3,8 @@
 from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout
 from PyQt6.QtCore import QTimer
 import sys
+import cv2
+from PIL import Image
 
 from login_screen import LoginScreen
 from create_account import CreateAccountScreen
@@ -27,14 +29,20 @@ class RaiderTrainerFrontend(QMainWindow):
         self.timer.timeout.connect(self.process)
         self.timer.start()
 
+        self.video = cv2.VideoCapture(0)
+
         self.navigate_to_home_screen()
 
         self.show()
 
     def process(self):
-        print("process")
-        pass
-
+        screen = self.centralWidget()
+        if isinstance(screen, WorkoutScreen):
+            camera_success, camera_frame = self.video.read()
+            if camera_success:
+                camera_frame_image = Image.fromarray(cv2.cvtColor(camera_frame, cv2.COLOR_BGR2RGB))
+                screen.send_webcam_frame(camera_frame_image)
+        
     def navigate_to_login_screen(self):
         self.logged_in = False
         self.setCentralWidget(LoginScreen(
@@ -82,10 +90,10 @@ class RaiderTrainerFrontend(QMainWindow):
         self.setCentralWidget(PlanWorkoutScreen(
             ["Crunch", "Extension", "Rest"],
             ["Example Plan"],
-            False,
+            True,
             self.navigate_to_home_screen,
             lambda: print("Navigate to select preset screen"),
-            lambda: print("Navigate to workout screen"),
+            self.navigate_to_workout_screen,
             lambda i: print(f"Use option {i}"),
             lambda i: print(f"Remove plan {i}")
         ))
