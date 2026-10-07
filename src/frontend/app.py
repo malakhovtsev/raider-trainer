@@ -93,12 +93,16 @@ class RaiderTrainerFrontend(QMainWindow):
             print(result.message)
 
     def navigate_to_home_screen(self):
+        username = "guest"
+        if self.user != None:
+            username = self.user.username
         self.setCentralWidget(HomeScreen(
             self.navigate_to_plan_workout_screen,
             lambda: print("Navigate to saved routines screen"),
             self.navigate_to_login_screen,
             self.log_out,
-            self.user != None
+            self.user != None,
+            username
         ))
 
     def navigate_to_admin_screen(self):

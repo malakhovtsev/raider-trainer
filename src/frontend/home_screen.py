@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFrame, QPushButt
 from frontend import STYLESHEETS_PATH
 
 class HomeScreen(QWidget):
-    def __init__(self, navigate_new_routine, navigate_saved_routines, navigate_to_log_in, log_out, is_logged_in):
+    def __init__(self, navigate_new_routine, navigate_saved_routines, navigate_to_log_in, log_out, is_logged_in, username):
         super().__init__()
 
         with open(STYLESHEETS_PATH + "home_screen.qss") as stylesheet:
@@ -17,7 +17,7 @@ class HomeScreen(QWidget):
 
         header_bar_layout = QHBoxLayout()
 
-        header_text = QLabel("<h1>Raider Trainer</h1>")
+        header_text = QLabel(f"<h1>Raider Trainer</h1><hr><h2>Welcome, {username}!</h2>")
 
         home_menu = QFrame()
         home_menu.setObjectName("HomeMenu")
