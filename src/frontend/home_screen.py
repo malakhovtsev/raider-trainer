@@ -1,7 +1,7 @@
 
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFrame, QPushButton, QLabel
 
-from __init__ import STYLESHEETS_PATH
+from frontend import STYLESHEETS_PATH
 
 class HomeScreen(QWidget):
     def __init__(self, navigate_new_routine, navigate_saved_routines, navigate_to_log_in, is_logged_in):

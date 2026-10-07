@@ -4,7 +4,7 @@ from PyQt6.QtGui import QPixmap, QImage
 from PyQt6.QtCore import Qt
 from PIL import Image, ImageQt
 
-from __init__ import STYLESHEETS_PATH
+from frontend import STYLESHEETS_PATH
 
 class WorkoutScreen(QWidget):
     def __init__(self):

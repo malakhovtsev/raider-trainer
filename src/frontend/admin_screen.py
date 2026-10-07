@@ -2,7 +2,7 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGroupBox, QScrollArea, QGridLayout, QHBoxLayout, QPushButton
 from PyQt6.QtCore import Qt
 
-from __init__ import STYLESHEETS_PATH
+from frontend import STYLESHEETS_PATH
 
 class AdminScreen(QWidget):
     def __init__(self, usernames, unlock_user):

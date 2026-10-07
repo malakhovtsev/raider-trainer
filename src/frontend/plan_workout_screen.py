@@ -2,7 +2,7 @@
 from PyQt6.QtWidgets import QWidget, QGroupBox, QGridLayout, QHBoxLayout, QVBoxLayout, QFrame, QPushButton, QLabel
 from PyQt6.QtCore import Qt
 
-from __init__ import STYLESHEETS_PATH
+from frontend import STYLESHEETS_PATH
 
 class PlanWorkoutScreen(QWidget):
     def __init__(self, options, plans, start_available, navigate_home, select_preset, start_workout, use_option, remove_plan):

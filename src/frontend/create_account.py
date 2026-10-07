@@ -2,7 +2,7 @@
 from PyQt6.QtWidgets import QWidget, QGridLayout, QFormLayout, QGroupBox, QLabel, QLineEdit, QPushButton, QFrame, QVBoxLayout
 from PyQt6.QtCore import Qt
 
-from __init__ import STYLESHEETS_PATH
+from frontend import STYLESHEETS_PATH
 
 class CreateAccountScreen(QWidget):
     def __init__(self, attempt_create_account, navigate_to_log_in):

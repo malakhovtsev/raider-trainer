@@ -10,13 +10,13 @@ import cv2
 from PIL import Image
 import json
 
-from login_screen import LoginScreen
-from create_account import CreateAccountScreen
-from home_screen import HomeScreen
-from admin_screen import AdminScreen
-from plan_workout_screen import PlanWorkoutScreen
-from workout_screen import WorkoutScreen
-from __init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH
+from frontend.login_screen import LoginScreen
+from frontend.create_account import CreateAccountScreen
+from frontend.home_screen import HomeScreen
+from frontend.admin_screen import AdminScreen
+from frontend.plan_workout_screen import PlanWorkoutScreen
+from frontend.workout_screen import WorkoutScreen
+from frontend.__init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH
 
 class RaiderTrainerFrontend(QMainWindow):
     def __init__(self):
@@ -115,7 +115,7 @@ class RaiderTrainerFrontend(QMainWindow):
     def navigate_to_workout_screen(self):
         self.setCentralWidget(WorkoutScreen())
 
-if __name__ == "__main__":
+def run_app():
     app = QApplication(sys.argv)
     app.setFont(QFont("serif", 20))
     frontend = RaiderTrainerFrontend()
