@@ -45,7 +45,7 @@ class PlanWorkoutScreen(QWidget):
         pws_center_col.setLayout(pws_center_col_l)
         pws_center_col_l.addStretch()
         pws_center_col_l.addWidget(pws_home_btn)
-        pws_center_col_l.addWidget(pws_preset_btn)
+        #pws_center_col_l.addWidget(pws_preset_btn)
         pws_center_col_l.addWidget(pws_start_btn)
 
     def set_options(self, options, use_option):
