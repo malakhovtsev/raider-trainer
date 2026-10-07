@@ -2,6 +2,7 @@
 
 from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout
 from PyQt6.QtCore import QTimer
+from PyQt6.QtGui import QFont
 import sys
 import cv2
 from PIL import Image
@@ -103,5 +104,6 @@ class RaiderTrainerFrontend(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setFont(QFont("serif", 20))
     frontend = RaiderTrainerFrontend()
     sys.exit(app.exec())
