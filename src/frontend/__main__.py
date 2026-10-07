@@ -6,6 +6,7 @@ from PyQt6.QtGui import QFont
 import sys
 import cv2
 from PIL import Image
+import json
 
 from login_screen import LoginScreen
 from create_account import CreateAccountScreen
@@ -13,7 +14,7 @@ from home_screen import HomeScreen
 from admin_screen import AdminScreen
 from plan_workout_screen import PlanWorkoutScreen
 from workout_screen import WorkoutScreen
-from __init__ import STYLESHEETS_PATH
+from __init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH
 
 class RaiderTrainerFrontend(QMainWindow):
     def __init__(self):
@@ -31,6 +32,9 @@ class RaiderTrainerFrontend(QMainWindow):
         self.timer.start()
 
         self.video = cv2.VideoCapture(0)
+
+        with open(EXERCISE_LIBRARY_PATH) as exercise_json:
+            self.exercise_library = json.load(exercise_json)
 
         self.navigate_to_home_screen()
 
@@ -89,7 +93,7 @@ class RaiderTrainerFrontend(QMainWindow):
 
     def navigate_to_plan_workout_screen(self):
         self.setCentralWidget(PlanWorkoutScreen(
-            ["Crunch", "Extension", "Rest"],
+            self.exercise_library.keys(),
             ["Example Plan"],
             True,
             self.navigate_to_home_screen,
