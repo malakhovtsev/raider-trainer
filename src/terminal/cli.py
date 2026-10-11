@@ -1,14 +1,17 @@
-from auth.core import AuthService, User, UserRepository
+from auth.core import AuthService, UserRepository
+from workouts.core import WorkoutRepository, WorkoutService
 from .admin_menu import AdminMenu
 from .console import prompt_credentials
 from .menu import Menu
+from .workout_menu import WorkoutMenu
 
 class MainMenu(Menu):
     title = "Raider Tracker"
 
-    def __init__(self, auth: AuthService) -> None:
+    def __init__(self, auth: AuthService, workouts: WorkoutService) -> None:
         super().__init__()
         self._auth = auth
+        self._workouts = workouts
 
     def _options(self):
         return {
@@ -24,18 +27,16 @@ class MainMenu(Menu):
         elif result.user.is_admin:
             AdminMenu(self._auth).run()
         else:
-            self._show_user_welcome(result.user)
+            WorkoutMenu(self._workouts, result.user).run()
 
     def _register(self) -> None:
         result = self._auth.register(*prompt_credentials())
         print(result.message + (" You can log in now." if result.ok else ""))
 
-    @staticmethod
-    def _show_user_welcome(user: User) -> None:
-        print(f"\nWelcome, {user.username}! (workout features coming soon)")
-
 def main() -> None:
-    MainMenu(AuthService(UserRepository())).run()
+    # auth first: it creates the users table that workouts point at
+    auth = AuthService(UserRepository())
+    MainMenu(auth, WorkoutService(WorkoutRepository())).run()
 
 if __name__ == "__main__":
     main()
