@@ -1,8 +1,7 @@
 import sqlite3
 from dataclasses import dataclass
-from pathlib import Path
 
-DEFAULT_DB_PATH = Path(__file__).parent / "raider.db"
+from database import DEFAULT_DB_PATH, connect
 
 class UsernameTakenError(Exception):
     pass
@@ -23,10 +22,9 @@ class UserRepository:
         """
         Args:
             db_path: Path of the database file, created if missing. Defaults to
-                raider.db next to this file. Use ":memory:" for a throwaway database.
+                data/raider.db at the repo root. Use ":memory:" for a throwaway database.
         """
-        self._conn = sqlite3.connect(db_path)
-        self._conn.row_factory = sqlite3.Row
+        self._conn = connect(db_path)
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS users (

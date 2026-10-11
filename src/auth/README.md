@@ -18,7 +18,7 @@ if result.ok:
     else:
         show_home(result.user)
 else:
-    show_error(result.message)         # display-ready text, e.g. "Invalid username or password. 2 attempt(s) left."
+    show_error(result.message)
 ```
 
 Hover any of these names in your editor for full docs; they all have docstrings.
@@ -57,7 +57,7 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 
 - **Admin actions are not permission-checked.** `list_users`, `lock_user` and `unlock_user` don't verify who is calling. Only show them to a user whose login returned `is_admin=True`.
 - **Hashing is slow on purpose** (about 0.1s per `login`/`register`). On the Qt GUI thread this briefly freezes the window; use a worker thread if that matters. Create the `AuthService` on the thread that uses it, since the SQLite connection is bound to its thread.
-- **Database location.** By default the file is `src/auth/data/raider.db` (git-ignored). Pass a path to choose another: `UserRepository("path/to/raider.db")`. A bundled `.exe` should pass a path in a per-user folder (for example under `%APPDATA%`), otherwise the file may be lost on exit. `UserRepository(":memory:")` gives a throwaway database for tests.
+- **Database location.** By default the file is `data/raider.db` at the repo root (git-ignored), shared with [workouts](../workouts/README.md); the path is set in `src/database/`. Pass a path to choose another: `UserRepository("path/to/raider.db")`. A bundled `.exe` should pass a path in a per-user folder (for example under `%APPDATA%`), otherwise the file may be lost on exit. `UserRepository(":memory:")` gives a throwaway database for tests.
 - **Default admin.** The first run creates the admin below. It's hardcoded in `core/service.py` (`DEFAULT_ADMIN_USERNAME`, `DEFAULT_ADMIN_PASSWORD`); change it before real use. Admins can't be created from the UI.
 
 | Username | Password |
@@ -78,21 +78,7 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 |---|---|---|
 | `core/` | `AuthService`, `User`, `AuthResult`, `AuthCode`, validators. Its `__init__.py` is the public API | **Yes, only this** |
 | `data/` | `UserRepository`: all SQLite access. Re-exported by `core`, so no direct import is needed | No |
-| `terminal/` | Development-only terminal app for trying the logic; contains no auth logic and can be deleted | No |
 | `tests/` | Unit tests | No |
-
-## Try it in the terminal
-
-```
-cd src
-python3 -m auth.terminal.cli
-```
-
-Menus: **Log in**, **Create account**, **Quit**. Logging in as `admin` opens the admin panel (list users, lock, unlock); any other account shows a placeholder welcome screen.
-
-To try the lockout: create `abcdefgh` / `Abcdefg1!xyz`, fail the login 3 times, log in as `admin`, choose **List users** (it shows `LOCKED`), then **Unlock user**.
-
-Delete `src/auth/data/raider.db` to reset all accounts.
 
 ## Tests
 
