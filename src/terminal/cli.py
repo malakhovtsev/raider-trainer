@@ -1,4 +1,4 @@
-from ..core import AuthService, User, UserRepository
+from auth.core import AuthService, User, UserRepository
 from .admin_menu import AdminMenu
 from .console import prompt_credentials
 from .menu import Menu

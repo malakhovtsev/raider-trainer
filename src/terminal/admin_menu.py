@@ -1,4 +1,4 @@
-from ..core import AuthService
+from auth.core import AuthService
 from .menu import Menu
 
 NO_SUCH_USER_MESSAGE = "No such regular user."
