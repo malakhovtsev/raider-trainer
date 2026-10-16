@@ -32,7 +32,7 @@ workouts.delete_workout(user.username, workout.id)
 | `list_workouts(username)` | `list[Workout]`, newest first |
 | `delete_workout(username, workout_id)` | `bool`: `False` if that user has no such workout |
 
-Every method takes the username, so a user only ever sees or deletes their own workouts. Passing a username with no account raises `UnknownUserError`.
+Every method takes the username, so a user only ever sees or deletes their own workouts. Guests (nobody logged in) have no username, so they can't save or view workouts; don't offer those actions to them. Passing a username with no account raises `UnknownUserError`.
 
 ### Data types
 

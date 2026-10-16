@@ -2,8 +2,8 @@ from auth.core import AuthService, UserRepository
 from workouts.core import WorkoutRepository, WorkoutService
 from .admin_menu import AdminMenu
 from .console import prompt_credentials
+from .home_menu import HomeMenu
 from .menu import Menu
-from .workout_menu import WorkoutMenu
 
 class MainMenu(Menu):
     title = "Raider Tracker"
@@ -17,7 +17,8 @@ class MainMenu(Menu):
         return {
             "1": ("Log in", self._log_in),
             "2": ("Create account", self._register),
-            "3": ("Quit", self._close),
+            "3": ("Continue as guest", self._continue_as_guest),
+            "4": ("Quit", self._close),
         }
 
     def _log_in(self) -> None:
@@ -27,7 +28,10 @@ class MainMenu(Menu):
         elif result.user.is_admin:
             AdminMenu(self._auth).run()
         else:
-            WorkoutMenu(self._workouts, result.user).run()
+            HomeMenu(self._workouts, result.user).run()
+
+    def _continue_as_guest(self) -> None:
+        HomeMenu(self._workouts, None).run()
 
     def _register(self) -> None:
         result = self._auth.register(*prompt_credentials())
