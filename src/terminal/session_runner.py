@@ -1,0 +1,86 @@
+from auth.core import User
+from planning.core import PlannedExercise, WorkoutPlan
+from session.core import (
+    DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
+)
+from workouts.core import WorkoutService
+from .formatting import ask_yes_no, format_result
+
+class SessionRunner:
+    """Runs workout sessions in the terminal, following the flowchart's session loop.
+
+    Weight is typed in or read by the dummy OCR; reps are typed in or simulated by the
+    dummy detector. Logged-in users can save the result; guests can't (user is None).
+    """
+
+    def __init__(self, plan: WorkoutPlan, workouts: WorkoutService, user: User | None) -> None:
+        self._plan = plan
+        self._workouts = workouts
+        self._user = user
+        self._weight_reader = DummyWeightReader()
+        self._rep_detector = DummyRepDetector()
+
+    def run(self) -> None:
+        self._simulate = ask_yes_no("Simulate reps with the dummy rep detector?")
+        while True:
+            self._run_session()
+            if not ask_yes_no("Begin new session?"):
+                return
+
+    def _run_session(self) -> None:
+        session = WorkoutSession(self._plan)
+        exercises = [i for i, e in enumerate(session.entries) if isinstance(e, PlannedExercise)]
+        while session.state != SessionState.FINISHED:
+            if session.state == SessionState.WAITING_FOR_WEIGHT:
+                set_number = exercises.index(session.index) + 1
+                print(f"\nSet {set_number} of {len(exercises)}: "
+                      f"{session.current.name}, {session.current.reps} reps")
+                self._get_weight(session)
+            elif session.state == SessionState.IN_SET:
+                self._do_rep(session)
+            else:
+                input(f"\nRest {session.current.duration}s. Press Enter when you're ready (or to skip). ")
+                session.end_rest()
+        self._finish(session)
+
+    def _get_weight(self, session: WorkoutSession) -> None:
+        choice = input("Enter weight manually? (y/n, s = skip exercise): ").strip().lower()
+        if choice.startswith("s"):
+            session.end_set()
+            return
+        if choice.startswith("y"):
+            text = input("Weight (Enter for none): ").strip()
+            try:
+                session.set_weight(float(text) if text else None)
+            except (ValueError, SessionStateError):
+                print("Weight must be a number, 0 or more.")
+            return
+        weight = self._weight_reader.read_weight()
+        print(f"OCR read weight: {weight:g}" if weight is not None else "OCR couldn't read a weight.")
+        session.set_weight(weight)
+
+    def _do_rep(self, session: WorkoutSession) -> None:
+        if self._simulate:
+            full = self._rep_detector.next_rep()
+        else:
+            choice = input("Rep (f = full, p = partial, e = end set): ").strip().lower()
+            if choice.startswith("e"):
+                session.end_set()
+                return
+            if choice not in ("f", "p"):
+                print("Invalid choice.")
+                return
+            full = choice == "f"
+        session.record_rep(full)
+        left = f", {session.reps_left} left" if session.state == SessionState.IN_SET else ", set done"
+        print(f"  {'full' if full else 'partial'} rep{left}")
+
+    def _finish(self, session: WorkoutSession) -> None:
+        print("\nYour workout is finished.")
+        for result in session.results:
+            print(f"    {format_result(result)}")
+        if self._user is None:
+            print("Log in to save your workouts.")
+        elif ask_yes_no("Do you want to save the workout?"):
+            workout = self._workouts.save_workout(self._user.username, session.report())
+            print(f"Saved workout #{workout.id}.")

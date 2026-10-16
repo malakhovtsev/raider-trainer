@@ -1,0 +1,150 @@
+import random
+import unittest
+
+from planning.core import InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan
+from workouts.core import ExerciseResult, RestPeriod, parse_report
+from ..core import (
+    DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
+)
+
+LIBRARY = ("pushup", "biceps_curl")
+
+class FakeClock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+def make_plan(*entries) -> WorkoutPlan:
+    return WorkoutPlan(LIBRARY, entries)
+
+class TestWorkoutSession(unittest.TestCase):
+    def setUp(self):
+        self.clock = FakeClock()
+        self.session = WorkoutSession(make_plan(
+            PlannedExercise("pushup", 3),
+            PlannedRest(30),
+            PlannedExercise("biceps_curl", 2),
+        ), clock=self.clock)
+
+    def test_starts_waiting_for_weight_on_first_exercise(self):
+        self.assertEqual(self.session.state, SessionState.WAITING_FOR_WEIGHT)
+        self.assertEqual(self.session.current, PlannedExercise("pushup", 3))
+        self.assertEqual(self.session.index, 0)
+
+    def test_plan_without_exercises_is_rejected(self):
+        with self.assertRaises(InvalidPlanError):
+            WorkoutSession(make_plan(PlannedRest(30)))
+
+    def test_full_reps_count_down_and_partial_reps_dont(self):
+        self.session.set_weight(15)
+        self.session.record_rep(full_range=True)
+        self.session.record_rep(full_range=False)
+        self.assertEqual(self.session.reps_left, 2)
+        self.assertEqual((self.session.reps_complete, self.session.reps_failed), (1, 1))
+
+    def test_set_ends_after_last_full_rep(self):
+        self.session.set_weight(15)
+        for full in (True, False, True, True):
+            self.session.record_rep(full)
+        self.assertEqual(self.session.state, SessionState.RESTING)
+        self.assertEqual(self.session.results, (ExerciseResult("pushup", 3, 1, 15),))
+
+    def test_rest_counts_down_with_the_clock(self):
+        self._finish_first_set()
+        self.assertEqual(self.session.rest_seconds_left, 30)
+        self.clock.now += 12
+        self.assertEqual(self.session.rest_seconds_left, 18)
+        self.clock.now += 100
+        self.assertEqual(self.session.rest_seconds_left, 0)
+        self.session.end_rest()
+        self.assertEqual(self.session.state, SessionState.WAITING_FOR_WEIGHT)
+
+    def test_full_workout_gives_valid_report(self):
+        self._finish_first_set()
+        self.session.end_rest()
+        self.session.set_weight(None)
+        self.session.record_rep(True)
+        self.session.record_rep(True)
+        self.assertEqual(self.session.state, SessionState.FINISHED)
+        self.assertIsNone(self.session.current)
+        report = self.session.report()
+        self.assertEqual(report, [
+            {"name": "pushup", "reps_complete": 3, "reps_failed": 0, "weight": 15},
+            {"name": "rest_period", "duration": 30},
+            {"name": "biceps_curl", "reps_complete": 2, "reps_failed": 0},
+        ])
+        # the report is accepted by the workouts package, so it can be saved
+        self.assertEqual(len(parse_report(report)), 3)
+
+    def test_end_set_early_keeps_reps(self):
+        self.session.set_weight(10)
+        self.session.record_rep(True)
+        self.session.end_set()
+        self.assertEqual(self.session.results, (ExerciseResult("pushup", 1, 0, 10),))
+        self.assertEqual(self.session.state, SessionState.RESTING)
+
+    def test_end_set_before_weight_skips_exercise(self):
+        self.session.end_set()
+        self.assertEqual(self.session.results, (ExerciseResult("pushup", 0, 0),))
+
+    def test_skip_moves_through_sets_and_rests(self):
+        self.session.skip()
+        self.assertEqual(self.session.state, SessionState.RESTING)
+        self.session.skip()
+        self.assertEqual(self.session.state, SessionState.WAITING_FOR_WEIGHT)
+        self.session.skip()
+        self.assertEqual(self.session.state, SessionState.FINISHED)
+        self.assertEqual(self.session.results[1], RestPeriod(30))
+        with self.assertRaises(SessionStateError):
+            self.session.skip()
+
+    def test_actions_in_wrong_state_are_rejected(self):
+        for wrong in (lambda: self.session.record_rep(True), self.session.end_rest,
+                      self.session.report):
+            with self.assertRaises(SessionStateError):
+                wrong()
+        self.session.set_weight(5)
+        with self.assertRaises(SessionStateError):
+            self.session.set_weight(5)
+
+    def test_bad_weight_is_rejected(self):
+        for bad in (-1, "15", True):
+            with self.subTest(bad), self.assertRaises(SessionStateError):
+                self.session.set_weight(bad)
+        self.assertEqual(self.session.state, SessionState.WAITING_FOR_WEIGHT)
+
+    def test_later_plan_changes_dont_affect_session(self):
+        plan = make_plan(PlannedExercise("pushup", 3))
+        session = WorkoutSession(plan)
+        plan.add_exercise("biceps_curl", 5)
+        self.assertEqual(len(session.entries), 1)
+
+    def _finish_first_set(self):
+        self.session.set_weight(15)
+        for _ in range(3):
+            self.session.record_rep(True)
+
+class TestDummies(unittest.TestCase):
+    def test_simulated_workout_finishes(self):
+        session = WorkoutSession(make_plan(
+            PlannedExercise("pushup", 5), PlannedRest(10), PlannedExercise("biceps_curl", 5)))
+        reader = DummyWeightReader(rng=random.Random(0))
+        detector = DummyRepDetector(rng=random.Random(0))
+        while session.state != SessionState.FINISHED:
+            if session.state == SessionState.WAITING_FOR_WEIGHT:
+                session.set_weight(reader.read_weight())
+            elif session.state == SessionState.IN_SET:
+                session.record_rep(detector.next_rep())
+            else:
+                session.end_rest()
+        self.assertEqual([r.reps_complete for r in session.results if isinstance(r, ExerciseResult)],
+                         [5, 5])
+
+    def test_detector_respects_chance(self):
+        self.assertTrue(all(DummyRepDetector(1.0).next_rep() for _ in range(20)))
+        self.assertFalse(any(DummyRepDetector(0.0).next_rep() for _ in range(20)))
+
+if __name__ == "__main__":
+    unittest.main()
