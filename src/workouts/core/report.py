@@ -6,7 +6,7 @@ from .models import REST_PERIOD_NAME, Entry, ExerciseResult, RestPeriod
 # hardcoded report in the repo-level data/ folder, for testing until real reports are sent
 SAMPLE_REPORT_PATH = Path(__file__).parents[3] / "data" / "performance_report.json"
 
-EXERCISE_REQUIRED = {"name", "reps_complete", "reps_failed", "performance"}
+EXERCISE_REQUIRED = {"name", "reps_complete", "reps_failed"}
 EXERCISE_ALLOWED = EXERCISE_REQUIRED | {"weight"}
 REST_KEYS = {"name", "duration"}
 
@@ -53,7 +53,6 @@ def to_report(entries: tuple[Entry, ...]) -> list:
                 "name": entry.name,
                 "reps_complete": entry.reps_complete,
                 "reps_failed": entry.reps_failed,
-                "performance": entry.performance,
             }
             if entry.weight is not None:
                 item["weight"] = entry.weight
@@ -74,15 +73,11 @@ def _parse_entry(index: int, item) -> Entry:
         return RestPeriod(_count(where, item, "duration"))
 
     _check_keys(where, item, EXERCISE_REQUIRED, EXERCISE_ALLOWED)
-    performance = _number(where, item, "performance")
-    if performance > 100:
-        raise InvalidReportError(f'{where}: "performance" must be between 0 and 100.')
     weight = _number(where, item, "weight") if "weight" in item else None
     return ExerciseResult(
         name,
         _count(where, item, "reps_complete"),
         _count(where, item, "reps_failed"),
-        performance,
         weight,
     )
 

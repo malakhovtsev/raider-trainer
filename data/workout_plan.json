@@ -1,0 +1,22 @@
+[
+    {
+        "name": "pushup",
+        "reps": 10
+    },
+    {
+        "name": "rest_period",
+        "duration": 30
+    },
+    {
+        "name": "biceps_curl",
+        "reps": 10
+    },
+    {
+        "name": "rest_period",
+        "duration": 30
+    },
+    {
+        "name": "db_press",
+        "reps": 8
+    }
+]

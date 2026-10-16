@@ -10,7 +10,7 @@ from ..core import (
 )
 
 def exercise(**overrides) -> dict:
-    item = {"name": "db_press", "reps_complete": 6, "reps_failed": 2, "performance": 75}
+    item = {"name": "db_press", "reps_complete": 6, "reps_failed": 2}
     item.update(overrides)
     return item
 
@@ -18,9 +18,9 @@ class TestParseReport(unittest.TestCase):
     def test_sample_report_parses(self):
         entries = parse_report(json.loads(SAMPLE_REPORT_PATH.read_text()))
         self.assertEqual(entries, (
-            ExerciseResult("biceps_curl", 10, 2, 75, 15),
+            ExerciseResult("biceps_curl", 10, 2, 15),
             RestPeriod(30),
-            ExerciseResult("db_press", 6, 2, 75),
+            ExerciseResult("db_press", 6, 2),
         ))
 
     def test_weight_is_optional(self):
@@ -43,9 +43,16 @@ class TestParseReport(unittest.TestCase):
 
     def test_bad_values_are_invalid(self):
         for bad in ({"reps_complete": -1}, {"reps_complete": 1.5}, {"reps_complete": True},
-                    {"performance": "75%"}, {"performance": 101}, {"weight": "15"}):
+                    {"weight": "15"}, {"weight": -1}):
             with self.subTest(bad), self.assertRaises(InvalidReportError):
                 parse_report([exercise(**bad)])
+
+    def test_performance_is_computed_not_stored(self):
+        self.assertAlmostEqual(ExerciseResult("biceps_curl", 10, 2).performance, 83.333, places=3)
+        self.assertEqual(ExerciseResult("pushup", 5, 0).performance, 100)
+        self.assertIsNone(ExerciseResult("pushup", 0, 0).performance)
+        with self.assertRaisesRegex(InvalidReportError, "performance"):
+            parse_report([exercise(performance=75)])
 
     def test_rest_period_needs_only_duration(self):
         with self.assertRaises(InvalidReportError):
@@ -55,7 +62,6 @@ class TestWorkoutService(unittest.TestCase):
     PW = "Abcdefg1!xyz"
 
     def setUp(self):
-        # both repositories must share one file, so ":memory:" won't do here
         self._tmp = tempfile.TemporaryDirectory()
         db = Path(self._tmp.name) / "test.db"
         self.users = UserRepository(db)
