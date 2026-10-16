@@ -1,5 +1,3 @@
-import json
-
 from planning.core import InvalidPlanError, PlanEntry, PlannedRest, WorkoutPlan
 from .menu import Menu
 
@@ -10,6 +8,8 @@ class PlanMenu(Menu):
         super().__init__()
         self._plan = plan
         self.title = title
+        self.started = False
+        """True once the user chose Start workout with a valid plan."""
 
     def _options(self):
         return {
@@ -57,9 +57,7 @@ class PlanMenu(Menu):
         except InvalidPlanError as e:
             print(e)
             return
-        # workout sessions don't exist yet; show what would be handed to one
-        print("Workout sessions aren't built yet. This plan would be sent to the session:")
-        print(json.dumps(self._plan.to_json(), indent=4))
+        self.started = True
         self._close()
 
     def _try(self, change) -> None:
