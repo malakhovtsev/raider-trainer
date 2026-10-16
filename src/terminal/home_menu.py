@@ -9,21 +9,30 @@ from .plan_menu import EXERCISE_IDS, PlanMenu
 NO_SUCH_WORKOUT_MESSAGE = "No such workout."
 DATE_FORMAT = "%Y-%m-%d %H:%M"
 
-class WorkoutMenu(Menu):
-    def __init__(self, workouts: WorkoutService, user: User) -> None:
+class HomeMenu(Menu):
+    """Home screen for a logged-in user, or for a guest when user is None.
+
+    Guests get everything except storage: they can do workouts but not save or view them.
+    """
+
+    def __init__(self, workouts: WorkoutService, user: User | None) -> None:
         super().__init__()
         self._workouts = workouts
         self._user = user
-        self.title = f"Welcome, {user.username}!"
+        self.title = f"Welcome, {user.username}!" if user else "Welcome, guest!"
 
     def _options(self):
-        return {
-            "1": ("List workouts", self._list_workouts),
-            "2": ("Import performance report", self._import_report),
-            "3": ("Delete workout", self._delete_workout),
-            "4": ("Begin new workout", self._begin_workout),
-            "5": ("Log out", self._close),
-        }
+        actions = [("Begin new workout", self._begin_workout)]
+        if self._user:
+            actions += [
+                ("List workouts", self._list_workouts),
+                ("Import performance report", self._import_report),
+                ("Delete workout", self._delete_workout),
+                ("Log out", self._close),
+            ]
+        else:
+            actions.append(("Back to main menu", self._close))
+        return {str(number): action for number, action in enumerate(actions, start=1)}
 
     def _list_workouts(self) -> None:
         workouts = self._workouts.list_workouts(self._user.username)
