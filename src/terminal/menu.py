@@ -15,10 +15,14 @@ class Menu:
     def _close(self) -> None:
         self._is_open = False
 
+    def _on_open(self) -> None:
+        """Runs once after the title is shown. Override to show something first."""
+
     def run(self) -> None:
         options = self._options()
         if self.title:
             print(f"\n{self.title}")
+        self._on_open()
         self._is_open = True
         while self._is_open:
             print("\n" + "  ".join(f"{key}) {label}" for key, (label, _) in options.items()))
