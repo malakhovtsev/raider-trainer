@@ -9,16 +9,23 @@ class ExerciseResult:
 
     Attributes:
         name: Exercise id, e.g. "biceps_curl".
-        reps_complete: Reps done with good form.
-        reps_failed: Reps attempted but not counted.
-        performance: Overall score as a percentage, 0 to 100.
+        reps_complete: Reps done with full range of motion.
+        reps_failed: Reps attempted without full range.
         weight: Weight used, or None for bodyweight exercises.
     """
     name: str
     reps_complete: int
     reps_failed: int
-    performance: float
     weight: float | None = None
+
+    @property
+    def performance(self) -> float | None:
+        """Share of full-range reps as a percentage, 0 to 100, or None if no reps were attempted.
+
+        Computed, never stored: reps_complete / (reps_complete + reps_failed) * 100.
+        """
+        total = self.reps_complete + self.reps_failed
+        return self.reps_complete / total * 100 if total else None
 
 @dataclass(frozen=True)
 class RestPeriod:

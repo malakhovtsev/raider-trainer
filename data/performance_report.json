@@ -3,8 +3,7 @@
         "name": "biceps_curl",
         "reps_complete": 10,
         "reps_failed": 2,
-        "weight": 15,
-        "performance": 75
+        "weight": 15
     },
     {
         "name": "rest_period",
@@ -13,7 +12,6 @@
     {
         "name": "db_press",
         "reps_complete": 6,
-        "reps_failed": 2,
-        "performance": 75
+        "reps_failed": 2
     }
 ]
