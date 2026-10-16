@@ -63,17 +63,18 @@ A list of exercises and rest periods, in order. It mirrors the [performance repo
 ```
 
 - `name` is an exercise id from the exercise library. `"rest_period"` is special and takes only `duration` (seconds).
-- Exercises take `reps` (whole number, 1 or more), and nothing else.
+- Exercises take `reps` (whole number, 1 or more), and nothing else. It's the target number of **full-range** reps: the set ends after that many.
 - Unknown fields are rejected, including `weight`: it's detected during the session and appears in the performance report instead.
 
 ### From plan to performance report
 
-The session turns each plan item into one report item, in the same order:
+The [session](../session/README.md) turns each plan item into one report item, in the same order:
 
 | Plan | Report |
 |---|---|
 | `name` | `name` (same) |
-| `reps` | split into `reps_complete` (full range, as judged by OpenCV) and `reps_failed` (partial) |
+| `reps` | `reps_complete`: full-range reps, as judged by OpenCV. Equals `reps` unless the set was ended early |
+| *(not in the plan)* | `reps_failed`: partial reps, recorded but not counted toward `reps` |
 | *(not in the plan)* | `weight`: added by the session, detected before the set (OCR or typed in) |
 | `rest_period` + `duration` | copied as-is |
 

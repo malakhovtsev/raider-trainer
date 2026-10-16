@@ -1,6 +1,6 @@
 # Terminal app
 
-Development-only terminal app for trying [auth](../auth/README.md), [workouts](../workouts/README.md) and [planning](../planning/README.md) without the GUI. It contains no app logic, only menus that call `auth.core`, `workouts.core` and `planning.core`, so the front end never needs it.
+Development-only terminal app for trying [auth](../auth/README.md), [workouts](../workouts/README.md), [planning](../planning/README.md) and [sessions](../session/README.md) without the GUI or a camera. It contains no app logic, only menus that call `auth.core`, `workouts.core`, `planning.core` and `session.core`, so the front end never needs it.
 
 ## Run it
 
@@ -21,8 +21,14 @@ Enter the number of an option and press Enter.
 - Logging in as any other account, or **Continue as guest**, opens the **home menu**:
   - **Begin new workout**: asks "Plan your own workout?". **n** loads the default workout (`data/workout_plan.json`), **y** starts an empty plan. Either way it opens the **planning menu**:
     - **Show plan**, **Add exercise**, **Add rest**, **Remove item**, **Move item**: edit the plan. Items are numbered from 1.
-    - **Start workout**: checks the plan and prints the workout plan JSON that will be handed to the session (sessions aren't built yet).
+    - **Start workout**: checks the plan and starts the **workout session** (below).
     - **Cancel**: back to the home menu.
+  - **Workout session**, following the flowchart:
+    - First it asks whether to **simulate reps** with the dummy rep detector, or type each one.
+    - Before each set: **Enter weight manually?** **y** to type it, **n** for the dummy OCR, **s** to skip the exercise.
+    - During a set: type **f** (full rep), **p** (partial rep) or **e** (end set early), or watch the simulated reps. Only full reps count down.
+    - Rests: press Enter when you're ready.
+    - At the end: a summary with performance per exercise, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
   - Logged-in users only (guests have no storage):
     - **List workouts**: your saved workouts, newest first, with their `#` id.
     - **Import performance report**: asks for a JSON file path. Press Enter to use the hardcoded test report, `data/performance_report.json`.
@@ -35,5 +41,6 @@ To exit, choose **Log out** (or **Back to main menu**) and then **Quit**, or pre
 
 - **Lockout:** create `abcdefgh` / `Abcdefg1!xyz`, fail the login 3 times, log in as `admin`, choose **List users** (it shows `LOCKED`), then **Unlock user**.
 - **Planning:** choose **Begin new workout**, answer **y**, and try **Start workout** on the empty plan (refused), adding `squat` (not in the library), then build a plan and start it.
+- **A whole workout:** **Begin new workout** → **n** (default plan) → **Start workout** → **y** (simulate) → **n** for each weight (dummy OCR) → Enter at each rest → save it, then check **List workouts**.
 - **Guest mode:** choose **Continue as guest**. **Begin new workout** works as usual, but the saved-workout options aren't there.
 - **Workouts per user:** import the sample as one user, then log in as another. Their list is empty, and they can't delete the first user's workout by its id.
