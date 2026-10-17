@@ -1,9 +1,6 @@
-import hashlib
-import hmac
-import os
-
 from .models import AuthCode, AuthResult, User
 from ..data.repository import StoredUser, UserRepository, UsernameTakenError
+from .passwords import hash_password, verify_password
 from .validation import is_valid_password, is_valid_username
 
 MAX_FAILED_ATTEMPTS = 3
@@ -74,8 +71,7 @@ class AuthService:
             return AuthResult(False, AuthCode.ACCOUNT_LOCKED,
                               "Account is locked. Contact an admin to unlock it.")
 
-        attempt = self._hash_password(password, stored.salt)
-        if hmac.compare_digest(attempt, stored.password_hash):
+        if verify_password(password, stored.password_hash, stored.salt):
             self._repo.reset_failed_attempts(username)
             return AuthResult(True, AuthCode.LOGGED_IN, "Logged in.", user=self._to_user(stored))
 
@@ -138,8 +134,7 @@ class AuthService:
         """
         if not is_valid_password(new_password):
             return self._invalid_password()
-        salt = os.urandom(16)
-        if not self._repo.set_password(username, self._hash_password(new_password, salt), salt):
+        if not self._repo.set_password(username, *hash_password(new_password)):
             return AuthResult(False, AuthCode.NO_SUCH_USER, "No such regular user.")
         return AuthResult(True, AuthCode.PASSWORD_RESET, f"Password reset; {username} is unlocked.")
 
@@ -150,12 +145,7 @@ class AuthService:
                           "uppercase, lowercase, digit and special character.")
 
     def _add_user(self, username: str, password: str, is_admin: bool) -> None:
-        salt = os.urandom(16)
-        self._repo.add(username, self._hash_password(password, salt), salt, is_admin)
-
-    @staticmethod
-    def _hash_password(password: str, salt: bytes) -> bytes:
-        return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)
+        self._repo.add(username, *hash_password(password), is_admin)
 
     @staticmethod
     def _to_user(stored: StoredUser) -> User:
