@@ -72,6 +72,16 @@ class UserRepository:
     def reset_failed_attempts(self, username: str) -> None:
         self.set_failed_attempts(username, 0, False)
 
+    def set_password(self, username: str, password_hash: bytes, salt: bytes) -> bool:
+        # also unlocks; admins are excluded, so this returns False for them
+        cur = self._conn.execute(
+            "UPDATE users SET password_hash = ?, salt = ?, locked = 0, failed_attempts = 0 "
+            "WHERE username = ? AND is_admin = 0",
+            (password_hash, salt, username),
+        )
+        self._conn.commit()
+        return cur.rowcount > 0
+
     def set_locked(self, username: str, locked: bool) -> bool:
         # admins are excluded, so this returns False for them
         cur = self._conn.execute(
