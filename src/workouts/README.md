@@ -54,7 +54,7 @@ A list of exercises and rest periods, in the order they were done. A hardcoded o
 ```
 
 - `name` is the exercise id. `"rest_period"` is special and takes only `duration` (seconds).
-- Exercises require `reps_complete` (full-range reps, as judged by OpenCV) and `reps_failed` (partial reps), both whole numbers. `weight` is optional.
+- Exercises require `reps_complete` (full-range reps, as judged by OpenCV) and `reps_failed` (partial reps, plus planned reps not done when a set was ended early), both whole numbers. `weight` is optional.
 - There's no `performance` field. It's computed whenever it's needed, as `ExerciseResult.performance` = `reps_complete` / (`reps_complete` + `reps_failed`) × 100, or `None` when no reps were attempted. Not storing it means it can never disagree with the reps, and a formula change applies to old workouts too.
 - Unknown fields are rejected, so typos like `reps_completed` fail loudly instead of being dropped.
 

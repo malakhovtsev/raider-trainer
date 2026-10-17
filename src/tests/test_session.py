@@ -78,16 +78,20 @@ class TestWorkoutSession(unittest.TestCase):
         # the report is accepted by the workouts package, so it can be saved
         self.assertEqual(len(parse_report(report)), 3)
 
-    def test_end_set_early_keeps_reps(self):
+    def test_end_set_early_counts_missing_reps_as_failed(self):
         self.session.set_weight(10)
         self.session.record_rep(True)
+        self.session.record_rep(False)
         self.session.end_set()
-        self.assertEqual(self.session.results, (ExerciseResult("pushup", 1, 0, 10),))
+        # 3 planned: 1 full, plus 1 partial and 2 never done
+        self.assertEqual(self.session.results, (ExerciseResult("pushup", 1, 3, 10),))
+        self.assertEqual(self.session.results[0].performance, 25)
         self.assertEqual(self.session.state, SessionState.RESTING)
 
     def test_end_set_before_weight_skips_exercise(self):
         self.session.end_set()
-        self.assertEqual(self.session.results, (ExerciseResult("pushup", 0, 0),))
+        self.assertEqual(self.session.results, (ExerciseResult("pushup", 0, 3),))
+        self.assertEqual(self.session.results[0].performance, 0)
 
     def test_skip_moves_through_sets_and_rests(self):
         self.session.skip()

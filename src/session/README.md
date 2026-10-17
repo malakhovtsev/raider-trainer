@@ -31,8 +31,8 @@ elif session.state == SessionState.FINISHED:
 
 ### The flow
 
-1. **Waiting for weight** before each exercise. `set_weight(w)` starts the set. Calling `end_set()` here skips the exercise; it's recorded with 0 reps.
-2. **In set.** Each `record_rep(full_range=True)` counts down `reps_left`. A partial rep (`full_range=False`) is recorded as failed and doesn't count down. The set ends by itself after the last full-range rep; `end_set()` ends it early and keeps the reps so far.
+1. **Waiting for weight** before each exercise. `set_weight(w)` starts the set. Calling `end_set()` here skips the exercise: all its planned reps count as failed.
+2. **In set.** Each `record_rep(full_range=True)` counts down `reps_left`. A partial rep (`full_range=False`) is recorded as failed and doesn't count down. The set ends by itself after the last full-range rep; `end_set()` ends it early; the planned reps not done count as failed (3 of 12 done: 3 complete, 9 failed).
 3. **Resting** for each rest period. `rest_seconds_left` counts down by itself; call `end_rest()` to move on.
 4. **Finished** after the last item. `report()` gives the performance report, and `results` the same as objects (`ExerciseResult.performance` is the percentage).
 
