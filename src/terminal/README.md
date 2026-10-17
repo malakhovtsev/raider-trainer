@@ -30,8 +30,8 @@ The app starts on the **homescreen** as a guest, like the flowchart. The homescr
     - During a set: type **f** (full rep), **p** (partial rep) or **e** (end set early), or watch the simulated reps. Only full reps count down.
     - Rests: press Enter when you're ready.
     - At the end: a summary with performance per exercise, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
-  - Logged-in users only (guests have no storage):
-    - **List workouts**: your saved workouts, newest first, with their `#` id.
+  - **View saved workouts** (logged-in users only; guests have no storage) shows your saved workouts, newest first, with their `#` id, and offers:
+    - **List workouts**: show them again.
     - **Import performance report**: asks for a JSON file path. Press Enter to use the hardcoded test report, `data/performance_report.json`.
     - **Delete workout**: asks for the `#` id shown by **List workouts**.
   - **Log out**: back to being a guest.
@@ -43,6 +43,6 @@ To exit, choose **Quit** on the homescreen, or press Ctrl+C.
 
 - **Lockout:** create `abcdefgh` / `Abcdefg1!xyz`, fail the login 3 times, log in as `admin`, choose **List users** (it shows `LOCKED`), then **Unlock user** or **Reset password**.
 - **Planning:** choose **Begin new workout**, answer **y**, and try **Start workout** on the empty plan (refused), adding `squat` (not in the library), then build a plan and start it.
-- **A whole workout:** **Begin new workout** → **n** (default plan) → **Start workout** → **y** (simulate) → **n** for each weight (dummy OCR) → Enter at each rest → save it, then check **List workouts**.
+- **A whole workout:** **Begin new workout** → **n** (default plan) → **Start workout** → **y** (simulate) → **n** for each weight (dummy OCR) → Enter at each rest → save it, then open **View saved workouts**.
 - **Guest mode:** just start the app. **Begin new workout** works as usual, but the saved-workout options aren't there until you log in.
 - **Workouts per user:** import the sample as one user, then log in as another. Their list is empty, and they can't delete the first user's workout by its id.

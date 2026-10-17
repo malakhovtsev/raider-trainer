@@ -65,21 +65,3 @@ Until those exist, `session.core` has stand-ins with the same output, for the te
 | `DummyRepDetector().next_rep()` | One rep, immediately: `True` (full) 80% of the time, else `False` |
 
 Both take `rng=random.Random(seed)` for repeatable results.
-
-## Layout
-
-| Folder | Purpose | Front end needs it? |
-|---|---|---|
-| `core/` | `WorkoutSession`, `SessionState`, the dummies. Its `__init__.py` is the public API | **Yes, only this** |
-| `tests/` | Unit tests | No |
-
-## Try it in the terminal
-
-See [the terminal app](../terminal/README.md).
-
-## Tests
-
-```
-cd src
-python3 -m unittest session.tests.test_session
-```

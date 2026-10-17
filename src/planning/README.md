@@ -84,22 +84,4 @@ The default workout is [data/workout_plan.json](../../data/workout_plan.json). E
 
 ## Exercise library
 
-Planning doesn't read the exercise library itself; you pass in the ids that may be planned. That keeps it independent of where the library lives (`data/exercise_info.json` on the frontend branch, pose tracking parameters in `pose_track`). Until the library is in `main`, the terminal app uses a stand-in list (`EXERCISE_IDS` in `src/terminal/plan_menu.py`).
-
-## Layout
-
-| Folder | Purpose | Front end needs it? |
-|---|---|---|
-| `core/` | `WorkoutPlan`, data types, plan JSON. Its `__init__.py` is the public API | **Yes, only this** |
-| `tests/` | Unit tests | No |
-
-## Try it in the terminal
-
-See [the terminal app](../terminal/README.md).
-
-## Tests
-
-```
-cd src
-python3 -m unittest planning.tests.test_planning
-```
+Planning doesn't read the exercise library; pass in the exercise ids that may be planned.

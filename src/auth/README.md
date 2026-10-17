@@ -4,7 +4,7 @@ Accounts, login, lockout and admin actions for Raider Tracker. Accounts are stor
 
 ## For the front end
 
-**Import only from `auth.core`.** It has no printing or input, so a GUI can call it directly. Everything else in this folder is internal or for development (see [Layout](#layout)).
+**Import only from `auth.core`.** It has no printing or input, so a GUI can call it directly. Everything else in this folder is internal.
 
 ```python
 from auth.core import AuthService, UserRepository
@@ -74,18 +74,3 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 - **Lockout:** 3 wrong passwords in a row lock the account. A successful login resets the counter. A locked account is rejected even with the correct password until an admin unlocks it.
 - **Admins are never locked**, so there is always someone who can unlock accounts.
 - Passwords are stored as salted PBKDF2 hashes, never as plain text.
-
-## Layout
-
-| Folder | Purpose | Front end needs it? |
-|---|---|---|
-| `core/` | `AuthService`, `User`, `AuthResult`, `AuthCode`, validators. Its `__init__.py` is the public API | **Yes, only this** |
-| `data/` | `UserRepository`: all SQLite access. Re-exported by `core`, so no direct import is needed | No |
-| `tests/` | Unit tests | No |
-
-## Tests
-
-```
-cd src
-python3 -m unittest auth.tests.test_auth
-```
