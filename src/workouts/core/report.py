@@ -1,10 +1,12 @@
-import json
 from pathlib import Path
 
-from .models import REST_PERIOD_NAME, Entry, ExerciseResult, RestPeriod
+from formats import (
+    DATA_DIR, REST_PERIOD_NAME, check_keys, entry_name, is_number, is_whole_number, read_json_file,
+)
+from .models import Entry, ExerciseResult, RestPeriod
 
-# hardcoded report in the repo-level data/ folder, for testing until real reports are sent
-SAMPLE_REPORT_PATH = Path(__file__).parents[3] / "data" / "performance_report.json"
+# hardcoded report, for testing until real reports are sent
+SAMPLE_REPORT_PATH = DATA_DIR / "performance_report.json"
 
 EXERCISE_REQUIRED = {"name", "reps_complete", "reps_failed"}
 EXERCISE_ALLOWED = EXERCISE_REQUIRED | {"weight"}
@@ -34,70 +36,41 @@ def load_report_file(path: str | Path) -> list:
     Raises:
         InvalidReportError: If the file can't be read or is not valid JSON.
     """
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except OSError as e:
-        raise InvalidReportError(f"Can't read {path}: {e.strerror}.") from e
-    except json.JSONDecodeError as e:
-        raise InvalidReportError(f"{path} is not valid JSON: {e.msg} (line {e.lineno}).") from e
+    return read_json_file(path, InvalidReportError)
 
 def to_report(entries: tuple[Entry, ...]) -> list:
     """Convert entries back to the report JSON format (the inverse of parse_report)."""
-    exercises = []
+    items = []
     for entry in entries:
         if isinstance(entry, RestPeriod):
-            exercises.append({"name": REST_PERIOD_NAME, "duration": entry.duration})
-        else:
-            item = {
-                "name": entry.name,
-                "reps_complete": entry.reps_complete,
-                "reps_failed": entry.reps_failed,
-            }
-            if entry.weight is not None:
-                item["weight"] = entry.weight
-            exercises.append(item)
-    return exercises
+            items.append({"name": REST_PERIOD_NAME, "duration": entry.duration})
+            continue
+        item = {"name": entry.name, "reps_complete": entry.reps_complete,
+                "reps_failed": entry.reps_failed}
+        if entry.weight is not None:
+            item["weight"] = entry.weight
+        items.append(item)
+    return items
 
 def _parse_entry(index: int, item) -> Entry:
-    where = f"Exercise {index}"
-    if not isinstance(item, dict):
-        raise InvalidReportError(f"{where} must be an object.")
-    name = item.get("name")
-    if not isinstance(name, str) or not name:
-        raise InvalidReportError(f'{where} needs a "name".')
-    where = f"{where} ({name})"
-
+    name, where = entry_name("Exercise", index, item, InvalidReportError)
     if name == REST_PERIOD_NAME:
-        _check_keys(where, item, REST_KEYS, REST_KEYS)
+        check_keys(where, item, REST_KEYS, REST_KEYS, InvalidReportError)
         return RestPeriod(_count(where, item, "duration"))
 
-    _check_keys(where, item, EXERCISE_REQUIRED, EXERCISE_ALLOWED)
-    weight = _number(where, item, "weight") if "weight" in item else None
+    check_keys(where, item, EXERCISE_REQUIRED, EXERCISE_ALLOWED, InvalidReportError)
+    weight = _weight(where, item["weight"]) if "weight" in item else None
     return ExerciseResult(
-        name,
-        _count(where, item, "reps_complete"),
-        _count(where, item, "reps_failed"),
-        weight,
+        name, _count(where, item, "reps_complete"), _count(where, item, "reps_failed"), weight,
     )
-
-def _check_keys(where: str, item: dict, required: set[str], allowed: set[str]) -> None:
-    missing = required - item.keys()
-    if missing:
-        raise InvalidReportError(f"{where} is missing {', '.join(sorted(missing))}.")
-    unknown = item.keys() - allowed
-    if unknown:
-        raise InvalidReportError(f"{where} has unknown field(s) {', '.join(sorted(unknown))}.")
 
 def _count(where: str, item: dict, key: str) -> int:
     value = item[key]
-    # bool is a subclass of int, so exclude it explicitly
-    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+    if not is_whole_number(value) or value < 0:
         raise InvalidReportError(f'{where}: "{key}" must be a whole number, 0 or more.')
     return value
 
-def _number(where: str, item: dict, key: str) -> float:
-    value = item[key]
-    if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
-        raise InvalidReportError(f'{where}: "{key}" must be a number, 0 or more.')
+def _weight(where: str, value) -> float:
+    if not is_number(value) or value < 0:
+        raise InvalidReportError(f'{where}: "weight" must be a number, 0 or more.')
     return value

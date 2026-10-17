@@ -1,17 +1,15 @@
 from auth.core import AuthService, User
 from planning.core import InvalidPlanError, WorkoutPlan, load_default_plan
-from workouts.core import (
-    SAMPLE_REPORT_PATH, InvalidReportError, Workout, WorkoutService,
-)
+from workouts.core import WorkoutService
 from .admin_menu import AdminMenu
-from .console import prompt_credentials
-from .formatting import ask_yes_no, format_result
+from .console import ask_yes_no, prompt_credentials
 from .menu import Menu
-from .plan_menu import EXERCISE_IDS, PlanMenu
+from .plan_menu import PlanMenu
+from .saved_workouts_menu import SavedWorkoutsMenu
 from .session_runner import SessionRunner
 
-NO_SUCH_WORKOUT_MESSAGE = "No such workout."
-DATE_FORMAT = "%Y-%m-%d %H:%M"
+# stand-in for the exercise library until it's in main; the app will pass the library's ids
+EXERCISE_IDS = ("pushup", "biceps_curl", "db_press")
 
 class HomeMenu(Menu):
     """The homescreen, where the app starts. Everyone starts as a guest (user is None).
@@ -33,9 +31,7 @@ class HomeMenu(Menu):
         actions = [("Begin new workout", self._begin_workout)]
         if self._user:
             actions += [
-                ("List workouts", self._list_workouts),
-                ("Import performance report", self._import_report),
-                ("Delete workout", self._delete_workout),
+                ("View saved workouts", lambda: SavedWorkoutsMenu(self._workouts, self._user).run()),
                 ("Log out", self._log_out),
             ]
         else:
@@ -76,22 +72,6 @@ class HomeMenu(Menu):
         print("Logged out.")
         self._greet()
 
-    def _list_workouts(self) -> None:
-        workouts = self._workouts.list_workouts(self._user.username)
-        if not workouts:
-            print("No saved workouts yet.")
-        for workout in workouts:
-            print(self._format_workout(workout))
-
-    def _import_report(self) -> None:
-        path = input(f"Report file [{SAMPLE_REPORT_PATH.name}]: ").strip() or SAMPLE_REPORT_PATH
-        try:
-            workout = self._workouts.import_report_file(self._user.username, path)
-        except InvalidReportError as e:
-            print(e)
-            return
-        print(f"Saved workout #{workout.id}.")
-
     def _begin_workout(self) -> None:
         if ask_yes_no("Plan your own workout?"):
             plan, title = WorkoutPlan(EXERCISE_IDS), "Plan workout"
@@ -105,16 +85,3 @@ class HomeMenu(Menu):
         menu.run()
         if menu.started:
             SessionRunner(plan, self._workouts, self._user).run()
-
-    def _delete_workout(self) -> None:
-        text = input("Workout #: ").strip().lstrip("#")
-        if text.isdigit() and self._workouts.delete_workout(self._user.username, int(text)):
-            print(f"Workout #{text} deleted.")
-        else:
-            print(NO_SUCH_WORKOUT_MESSAGE)
-
-    @staticmethod
-    def _format_workout(workout: Workout) -> str:
-        lines = [f"\n#{workout.id}  {workout.completed_at.strftime(DATE_FORMAT)}"]
-        lines += [f"    {format_result(entry)}" for entry in workout.entries]
-        return "\n".join(lines)

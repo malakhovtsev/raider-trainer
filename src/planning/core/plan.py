@@ -1,17 +1,9 @@
-import json
 from collections.abc import Iterable
 from pathlib import Path
 
-from .models import REST_PERIOD_NAME, PlanEntry, PlannedExercise, PlannedRest
-
-# hardcoded plan in the repo-level data/ folder, used when the user doesn't plan their own
-DEFAULT_PLAN_PATH = Path(__file__).parents[3] / "data" / "workout_plan.json"
-
-EXERCISE_KEYS = {"name", "reps"}
-REST_KEYS = {"name", "duration"}
-
-class InvalidPlanError(ValueError):
-    """The workout plan or a change to it is not valid. str(error) is ready-to-display English text."""
+from formats import is_whole_number
+from .models import InvalidPlanError, PlanEntry, PlannedExercise, PlannedRest
+from .plan_json import DEFAULT_PLAN_PATH, parse_plan, plan_to_json, read_plan_file
 
 class WorkoutPlan:
     """A workout plan being built: exercises and rest periods, in order. This is the class a front end uses.
@@ -31,7 +23,7 @@ class WorkoutPlan:
         Raises:
             InvalidPlanError: If a starting entry is not valid.
         """
-        self._exercise_ids = frozenset(exercise_ids)
+        self._exercise_ids = tuple(dict.fromkeys(exercise_ids))  # keeps order, drops duplicates
         self._entries: list[PlanEntry] = []
         for entry in entries:
             if isinstance(entry, PlannedRest):
@@ -43,6 +35,11 @@ class WorkoutPlan:
     def entries(self) -> tuple[PlanEntry, ...]:
         """The planned exercises and rests, in order."""
         return tuple(self._entries)
+
+    @property
+    def exercise_ids(self) -> tuple[str, ...]:
+        """The exercise ids this plan accepts, in the order given."""
+        return self._exercise_ids
 
     def add_exercise(self, name: str, reps: int) -> PlannedExercise:
         """Add an exercise to the end of the plan.
@@ -102,14 +99,8 @@ class WorkoutPlan:
             raise InvalidPlanError("Add at least one exercise before starting.")
 
     def to_json(self) -> list:
-        """The plan in the workout plan JSON format, ready to hand to a workout session."""
-        items = []
-        for entry in self._entries:
-            if isinstance(entry, PlannedRest):
-                items.append({"name": REST_PERIOD_NAME, "duration": entry.duration})
-            else:
-                items.append({"name": entry.name, "reps": entry.reps})
-        return items
+        """The plan in the workout plan JSON format."""
+        return plan_to_json(self.entries)
 
     @classmethod
     def from_json(cls, plan: list, exercise_ids: Iterable[str]) -> "WorkoutPlan":
@@ -118,9 +109,7 @@ class WorkoutPlan:
         Raises:
             InvalidPlanError: If the JSON is malformed or names an exercise not in exercise_ids.
         """
-        if not isinstance(plan, list):
-            raise InvalidPlanError("Plan must be a list of exercises.")
-        return cls(exercise_ids, (_parse_entry(i, item) for i, item in enumerate(plan, start=1)))
+        return cls(exercise_ids, parse_plan(plan))
 
     def _check_index(self, index: int) -> None:
         if not 0 <= index < len(self._entries):
@@ -132,14 +121,7 @@ def load_plan_file(path: str | Path, exercise_ids: Iterable[str]) -> WorkoutPlan
     Raises:
         InvalidPlanError: If the file can't be read, isn't JSON, or is not a valid plan.
     """
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except OSError as e:
-        raise InvalidPlanError(f"Can't read {path}: {e.strerror}.") from e
-    except json.JSONDecodeError as e:
-        raise InvalidPlanError(f"{path} is not valid JSON: {e.msg} (line {e.lineno}).") from e
-    return WorkoutPlan.from_json(data, exercise_ids)
+    return WorkoutPlan.from_json(read_plan_file(path), exercise_ids)
 
 def load_default_plan(exercise_ids: Iterable[str]) -> WorkoutPlan:
     """The hardcoded default workout, for when the user doesn't plan their own.
@@ -149,30 +131,6 @@ def load_default_plan(exercise_ids: Iterable[str]) -> WorkoutPlan:
     """
     return load_plan_file(DEFAULT_PLAN_PATH, exercise_ids)
 
-def _parse_entry(index: int, item) -> PlanEntry:
-    # only checks the JSON shape; WorkoutPlan checks the values when the entry is added
-    where = f"Item {index}"
-    if not isinstance(item, dict):
-        raise InvalidPlanError(f"{where} must be an object.")
-    name = item.get("name")
-    if not isinstance(name, str) or not name:
-        raise InvalidPlanError(f'{where} needs a "name".')
-    where = f"{where} ({name})"
-
-    if name == REST_PERIOD_NAME:
-        _check_keys(where, item, REST_KEYS, REST_KEYS)
-        return PlannedRest(item["duration"])
-    _check_keys(where, item, EXERCISE_KEYS, EXERCISE_KEYS)
-    return PlannedExercise(name, item["reps"])
-
-def _check_keys(where: str, item: dict, required: set[str], allowed: set[str]) -> None:
-    missing = required - item.keys()
-    if missing:
-        raise InvalidPlanError(f"{where} is missing {', '.join(sorted(missing))}.")
-    unknown = item.keys() - allowed
-    if unknown:
-        raise InvalidPlanError(f"{where} has unknown field(s) {', '.join(sorted(unknown))}.")
-
 def _check_count(label: str, value) -> None:
-    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+    if not is_whole_number(value) or value < 1:
         raise InvalidPlanError(f"{label} must be a whole number, 1 or more.")

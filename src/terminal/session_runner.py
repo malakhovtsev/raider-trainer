@@ -4,7 +4,8 @@ from session.core import (
     DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
 )
 from workouts.core import WorkoutService
-from .formatting import ask_yes_no, format_result
+from .console import ask_yes_no
+from .formatting import format_result
 
 class SessionRunner:
     """Runs workout sessions in the terminal, following the flowchart's session loop.

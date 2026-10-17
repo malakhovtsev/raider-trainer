@@ -3,7 +3,7 @@ import unittest
 
 from planning.core import InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan
 from workouts.core import ExerciseResult, RestPeriod, parse_report
-from ..core import (
+from session.core import (
     DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
 )
 

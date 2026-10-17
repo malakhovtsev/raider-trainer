@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-REST_PERIOD_NAME = "rest_period"
+from formats import REST_PERIOD_NAME
 
 @dataclass(frozen=True)
 class ExerciseResult:

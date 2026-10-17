@@ -1,8 +1,8 @@
 import sqlite3
 from pathlib import Path
 
-# repo-level data/ folder, next to exercise_info.json; the .db file is git-ignored
-DEFAULT_DB_PATH = Path(__file__).parents[2] / "data" / "raider.db"
+# repo-level data/ folder; the .db file is git-ignored
+DEFAULT_DB_PATH = Path(__file__).parents[1] / "data" / "raider.db"
 
 def connect(db_path=DEFAULT_DB_PATH) -> sqlite3.Connection:
     """Open the app database shared by auth and workouts.

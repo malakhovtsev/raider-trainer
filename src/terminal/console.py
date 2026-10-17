@@ -57,3 +57,11 @@ def read_password(prompt: str = "Password: ") -> str:
 
 def prompt_credentials() -> tuple[str, str]:
     return input("Username: ").strip(), read_password()
+
+def ask_yes_no(prompt: str) -> bool:
+    return input(f"{prompt} (y/n): ").strip().lower().startswith("y")
+
+def read_int(prompt: str) -> int:
+    # anything that isn't a whole number becomes 0, which callers reject with their own message
+    text = input(prompt).strip().lstrip("#")
+    return int(text) if text.isdigit() else 0
