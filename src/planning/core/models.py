@@ -1,14 +1,12 @@
 from dataclasses import dataclass
 
-from workouts.core import REST_PERIOD_NAME
-
 @dataclass(frozen=True)
 class PlannedExercise:
     """One exercise in a workout plan.
 
     Attributes:
         name: Exercise id from the exercise library, e.g. "pushup".
-        reps: Reps to aim for, 1 or more.
+        reps: Full-range reps to do, 1 or more.
     """
     name: str
     reps: int
@@ -23,3 +21,6 @@ class PlannedRest:
     duration: int
 
 PlanEntry = PlannedExercise | PlannedRest
+
+class InvalidPlanError(ValueError):
+    """The workout plan or a change to it is not valid. str(error) is ready-to-display English text."""
