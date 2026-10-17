@@ -27,11 +27,12 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 
 | Method | Returns |
 |---|---|
-| `register(username, password)` | `AuthResult` |
+| `register(username, password)` | `AuthResult`; `.user` is set on success, so the new user is logged in |
 | `login(username, password)` | `AuthResult`; `.user` is set on success |
 | `list_users()` | `list[User]`: regular users only, admins excluded |
 | `lock_user(username)` | `bool`: locks the account; `False` if no such regular user |
 | `unlock_user(username)` | `bool`: unlocks the account and clears failed attempts; `False` if no such regular user |
+| `reset_password(username, new_password)` | `AuthResult`: sets a new password and unlocks the account |
 
 ### Data types
 
@@ -42,7 +43,7 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 
 | `AuthCode` | Meaning |
 |---|---|
-| `REGISTERED` | Account created |
+| `REGISTERED` | Account created; `result.user` is set |
 | `INVALID_USERNAME` | Not exactly 8 lowercase letters |
 | `INVALID_PASSWORD` | Doesn't meet the password rules |
 | `USERNAME_TAKEN` | Account already exists |
@@ -50,12 +51,14 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 | `INVALID_CREDENTIALS` | Wrong password or unknown username; `attempts_left` is set for regular users |
 | `ACCOUNT_JUST_LOCKED` | This failed attempt locked the account |
 | `ACCOUNT_LOCKED` | Already locked; an admin must unlock it |
+| `PASSWORD_RESET` | `reset_password` succeeded; the account is unlocked |
+| `NO_SUCH_USER` | `reset_password` found no regular account with that name (admins can't be reset) |
 
 `is_valid_username(text)` and `is_valid_password(text)` are also exported from `auth.core`, handy for live form validation before calling `register`.
 
 ### Things to know
 
-- **Admin actions are not permission-checked.** `list_users`, `lock_user` and `unlock_user` don't verify who is calling. Only show them to a user whose login returned `is_admin=True`.
+- **Admin actions are not permission-checked.** `list_users`, `lock_user`, `unlock_user` and `reset_password` don't verify who is calling. Only show them to a user whose login returned `is_admin=True`.
 - **Hashing is slow on purpose** (about 0.1s per `login`/`register`). On the Qt GUI thread this briefly freezes the window; use a worker thread if that matters. Create the `AuthService` on the thread that uses it, since the SQLite connection is bound to its thread.
 - **Database location.** By default the file is `data/raider.db` at the repo root (git-ignored), shared with [workouts](../workouts/README.md); the path is set in `src/database/`. Pass a path to choose another: `UserRepository("path/to/raider.db")`. A bundled `.exe` should pass a path in a per-user folder (for example under `%APPDATA%`), otherwise the file may be lost on exit. `UserRepository(":memory:")` gives a throwaway database for tests.
 - **Default admin.** The first run creates the admin below. It's hardcoded in `core/service.py` (`DEFAULT_ADMIN_USERNAME`, `DEFAULT_ADMIN_PASSWORD`); change it before real use. Admins can't be created from the UI.
