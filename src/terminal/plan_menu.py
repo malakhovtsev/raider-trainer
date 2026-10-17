@@ -1,7 +1,7 @@
-from planning.core import InvalidPlanError, PlanEntry, PlannedRest, WorkoutPlan
+from planning.core import InvalidPlanError, WorkoutPlan
+from .console import read_int
+from .formatting import format_plan_entry
 from .menu import Menu
-
-EXERCISE_IDS = ("pushup", "biceps_curl", "db_press")
 
 class PlanMenu(Menu):
     def __init__(self, plan: WorkoutPlan, title: str) -> None:
@@ -30,25 +30,25 @@ class PlanMenu(Menu):
         if not self._plan.entries:
             print("The plan is empty.")
         for number, entry in enumerate(self._plan.entries, start=1):
-            print(f"  {number}) {self._format_entry(entry)}")
+            print(f"  {number}) {format_plan_entry(entry)}")
 
     def _add_exercise(self) -> None:
-        print("Exercises: " + ", ".join(EXERCISE_IDS))
+        print("Exercises: " + ", ".join(self._plan.exercise_ids))
         name = input("Exercise: ").strip()
-        reps = self._read_int("Reps: ")
+        reps = read_int("Reps: ")
         self._try(lambda: self._plan.add_exercise(name, reps))
 
     def _add_rest(self) -> None:
-        duration = self._read_int("Rest (seconds): ")
+        duration = read_int("Rest (seconds): ")
         self._try(lambda: self._plan.add_rest(duration))
 
     def _remove(self) -> None:
-        index = self._read_int("Item #: ") - 1
+        index = read_int("Item #: ") - 1
         self._try(lambda: self._plan.remove(index))
 
     def _move(self) -> None:
-        index = self._read_int("Move item #: ") - 1
-        new_index = self._read_int("To position #: ") - 1
+        index = read_int("Move item #: ") - 1
+        new_index = read_int("To position #: ") - 1
         self._try(lambda: self._plan.move(index, new_index))
 
     def _start(self) -> None:
@@ -67,14 +67,3 @@ class PlanMenu(Menu):
             print(e)
             return
         self._show_plan()
-
-    @staticmethod
-    def _read_int(prompt: str) -> int:
-        text = input(prompt).strip().lstrip("#")
-        return int(text) if text.isdigit() else 0
-
-    @staticmethod
-    def _format_entry(entry: PlanEntry) -> str:
-        if isinstance(entry, PlannedRest):
-            return f"{'rest':<14} {entry.duration}s"
-        return f"{entry.name:<14} {entry.reps} reps"

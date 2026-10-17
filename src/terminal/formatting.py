@@ -1,7 +1,16 @@
-from workouts.core import Entry, RestPeriod
+from planning.core import PlanEntry, PlannedRest
+from workouts.core import Entry, RestPeriod, Workout
+
+DATE_FORMAT = "%Y-%m-%d %H:%M"
+
+def format_plan_entry(entry: PlanEntry) -> str:
+    """One line for a planned exercise or rest."""
+    if isinstance(entry, PlannedRest):
+        return f"{'rest':<14} {entry.duration}s"
+    return f"{entry.name:<14} {entry.reps} reps"
 
 def format_result(entry: Entry) -> str:
-    """One line for a finished exercise or rest, as in a saved workout or a session summary."""
+    """One line for a finished exercise or rest."""
     if isinstance(entry, RestPeriod):
         return f"{'rest':<14} {entry.duration}s"
     weight = f", weight {entry.weight:g}" if entry.weight is not None else ""
@@ -9,5 +18,8 @@ def format_result(entry: Entry) -> str:
     return (f"{entry.name:<14} {entry.reps_complete} done, {entry.reps_failed} failed"
             f"{weight}, {performance}")
 
-def ask_yes_no(prompt: str) -> bool:
-    return input(f"{prompt} (y/n): ").strip().lower().startswith("y")
+def format_workout(workout: Workout) -> str:
+    """A saved workout: its id and date, then one line per item."""
+    lines = [f"#{workout.id}  {workout.completed_at.strftime(DATE_FORMAT)}"]
+    lines += [f"    {format_result(entry)}" for entry in workout.entries]
+    return "\n".join(lines)
