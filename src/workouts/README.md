@@ -60,7 +60,7 @@ A list of exercises and rest periods, in the order they were done. A hardcoded o
 
 ## Storage
 
-Workouts are a `workouts` table in the database shared with auth (`data/raider.db` at the repo root by default, set in `src/database/`). Each row has the owner's `username` (a foreign key to `users`), `completed_at`, and the validated report as JSON text. Pass the same path to both repositories if you choose another location, and create the `UserRepository` first.
+Workouts are a `workouts` table in the database shared with auth (`data/raider.db` at the repo root by default, set in `src/database.py`). Each row has the owner's `username` (a foreign key to `users`), `completed_at`, and the validated report as JSON text. Pass the same path to both repositories if you choose another location, and create the `UserRepository` first.
 
 ## Layout
 
