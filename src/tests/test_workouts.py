@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from auth.core import AuthService, UserRepository
-from ..core import (
+from workouts.core import (
     SAMPLE_REPORT_PATH, ExerciseResult, InvalidReportError, RestPeriod, UnknownUserError,
     WorkoutRepository, WorkoutService, parse_report,
 )
