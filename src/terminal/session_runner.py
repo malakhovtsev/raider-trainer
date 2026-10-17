@@ -1,5 +1,5 @@
 from auth.core import User
-from planning.core import PlannedExercise, WorkoutPlan
+from planning.core import WorkoutPlan
 from session.core import (
     DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
 )
@@ -30,11 +30,9 @@ class SessionRunner:
 
     def _run_session(self) -> None:
         session = WorkoutSession(self._plan)
-        exercises = [i for i, e in enumerate(session.entries) if isinstance(e, PlannedExercise)]
         while session.state != SessionState.FINISHED:
             if session.state == SessionState.WAITING_FOR_WEIGHT:
-                set_number = exercises.index(session.index) + 1
-                print(f"\nSet {set_number} of {len(exercises)}: "
+                print(f"\nSet {session.set_number} of {session.set_count}: "
                       f"{session.current.name}, {session.current.reps} reps")
                 self._get_weight(session)
             elif session.state == SessionState.IN_SET:
@@ -56,13 +54,15 @@ class SessionRunner:
             except (ValueError, SessionStateError):
                 print("Weight must be a number, 0 or more.")
             return
-        weight = self._weight_reader.read_weight()
+        # no camera in the terminal, so the dummies get no frame
+        weight = self._weight_reader.read_weight(None)
         print(f"OCR read weight: {weight:g}" if weight is not None else "OCR couldn't read a weight.")
         session.set_weight(weight)
 
     def _do_rep(self, session: WorkoutSession) -> None:
         if self._simulate:
-            full = self._rep_detector.next_rep()
+            # no camera in the terminal, so the dummy detector gets no frame
+            reps = self._rep_detector.process(None)
         else:
             choice = input("Rep (f = full, p = partial, e = end set): ").strip().lower()
             if choice.startswith("e"):
@@ -71,10 +71,14 @@ class SessionRunner:
             if choice not in ("f", "p"):
                 print("Invalid choice.")
                 return
-            full = choice == "f"
-        session.record_rep(full)
-        left = f", {session.reps_left} left" if session.state == SessionState.IN_SET else ", set done"
-        print(f"  {'full' if full else 'partial'} rep{left}")
+            reps = [choice == "f"]
+        # same as feed_frame(), but printing each rep
+        for full in reps:
+            if session.state != SessionState.IN_SET:
+                return
+            session.record_rep(full)
+            left = f", {session.reps_left} left" if session.state == SessionState.IN_SET else ", set done"
+            print(f"  {'full' if full else 'partial'} rep{left}")
 
     def _finish(self, session: WorkoutSession) -> None:
         print("\nYour workout is finished.")

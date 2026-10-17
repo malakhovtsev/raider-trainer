@@ -46,22 +46,25 @@ Calling a method in the wrong state, e.g. `record_rep()` while resting, raises `
 | `entries`, `index`, `current` | The plan items, the 0-based position, and the current `PlannedExercise` / `PlannedRest` (`None` when finished) |
 | `weight`, `reps_complete`, `reps_failed`, `reps_left` | The current set so far |
 | `rest_seconds_left` | Seconds left in the current rest, never below 0 |
+| `set_number`, `set_count` | "Set 2 of 5"; during a rest, the set just done |
+| `next_entry` | The item after the current one, for "Up next"; `None` at the end |
+| `elapsed_seconds` | Workout timer; stops when finished |
 | `results` | Finished items so far: `ExerciseResult` / `RestPeriod` from `workouts.core` |
 | `set_weight(weight)`, `record_rep(full_range)`, `end_set()`, `end_rest()`, `skip()` | Events, see above |
 | `report()` | The performance report JSON; only when finished |
 
 ## Plugging in OCR and OpenCV
 
-The session doesn't call the camera code; the camera code calls the session. Whatever Tuttle's code looks like inside, it connects in two places:
+Tuttle's code implements two small interfaces from `session.core`. The app gives them camera frames:
 
-- **Weight (OCR):** read a weight from the camera, then `session.set_weight(weight)`, or `None` if it can't read one.
-- **Reps (OpenCV):** whenever a rep finishes, `session.record_rep(full_range=...)`: `True` if it was a full range of motion.
+```python
+class RepDetector:                                  # one per set
+    def process(self, frame) -> list[bool]: ...     # reps finished in this frame; True = full range
 
-Until those exist, `session.core` has stand-ins with the same output, for the terminal and for testing a GUI without a camera:
+class WeightReader:
+    def read_weight(self, frame) -> float | None: ...
+```
 
-| Stand-in | Does |
-|---|---|
-| `DummyWeightReader().read_weight()` | A random weight from 5, 10, 15, 20, 25 |
-| `DummyRepDetector().next_rep()` | One rep, immediately: `True` (full) 80% of the time, else `False` |
+During a set, the GUI's camera timer calls `feed_frame(session, detector, frame)` for each frame; it records the reps and stops at the end of the set. Before a set, `session.set_weight(reader.read_weight(frame))`.
 
-Both take `rng=random.Random(seed)` for repeatable results.
+Until the real ones exist, `DummyRepDetector` (one rep per frame, full 80% of the time) and `DummyWeightReader` (a random weight) follow the same interfaces, so swapping in Tuttle's classes is a one-line change. Both take `rng=random.Random(seed)` for repeatable results.

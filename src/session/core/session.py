@@ -1,6 +1,7 @@
 import time
 from collections.abc import Callable
 
+from formats import is_number
 from planning.core import PlanEntry, PlannedExercise, PlannedRest, WorkoutPlan
 from workouts.core import Entry, ExerciseResult, RestPeriod, to_report
 from .state import SessionState, SessionStateError
@@ -25,6 +26,8 @@ class WorkoutSession:
         plan.check_ready()
         self._entries: tuple[PlanEntry, ...] = plan.entries
         self._clock = clock
+        self._started_at = clock()
+        self._finished_at: float | None = None
         self._results: list[Entry] = []
         self._index = -1
         self._advance()
@@ -47,6 +50,27 @@ class WorkoutSession:
     def current(self) -> PlanEntry | None:
         """The current exercise or rest, or None once finished."""
         return self._entries[self._index] if self._state != SessionState.FINISHED else None
+
+    @property
+    def next_entry(self) -> PlanEntry | None:
+        """The item after the current one, for an "Up next" label; None if there's none."""
+        return self._entries[self._index + 1] if self._index + 1 < len(self._entries) else None
+
+    @property
+    def set_count(self) -> int:
+        """How many sets (exercises) the plan has, for "Set 2 of 5"."""
+        return sum(isinstance(e, PlannedExercise) for e in self._entries)
+
+    @property
+    def set_number(self) -> int:
+        """1-based number of the current set; during a rest, of the set just done."""
+        return sum(isinstance(e, PlannedExercise) for e in self._entries[:self._index + 1])
+
+    @property
+    def elapsed_seconds(self) -> float:
+        """Seconds since the session started; stops counting once it's finished."""
+        end = self._finished_at if self._finished_at is not None else self._clock()
+        return end - self._started_at
 
     @property
     def weight(self) -> float | None:
@@ -92,8 +116,7 @@ class WorkoutSession:
             SessionStateError: If not waiting for a weight, or weight is negative.
         """
         self._require(SessionState.WAITING_FOR_WEIGHT, "set the weight")
-        if weight is not None and (
-                not isinstance(weight, (int, float)) or isinstance(weight, bool) or weight < 0):
+        if weight is not None and (not is_number(weight) or weight < 0):
             raise SessionStateError("Weight must be a number, 0 or more.")
         self._weight = weight
         self._state = SessionState.IN_SET
@@ -175,6 +198,7 @@ class WorkoutSession:
         self._reps_failed = 0
         if self._index >= len(self._entries):
             self._state = SessionState.FINISHED
+            self._finished_at = self._clock()
         elif isinstance(self._entries[self._index], PlannedRest):
             self._state = SessionState.RESTING
             self._rest_ends_at = self._clock() + self._entries[self._index].duration
