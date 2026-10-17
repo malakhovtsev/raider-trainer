@@ -54,7 +54,9 @@ class TestAccounts(unittest.TestCase):
         self.auth = AuthService(UserRepository(":memory:"))
 
     def test_register_and_login(self):
-        self.assertTrue(self.auth.register("abcdefgh", self.PW).ok)
+        registered = self.auth.register("abcdefgh", self.PW)
+        self.assertTrue(registered.ok)
+        self.assertEqual(registered.user, User("abcdefgh", False, False))
         result = self.auth.login("abcdefgh", self.PW)
         self.assertTrue(result.ok)
         self.assertEqual(result.user, User("abcdefgh", False, False))
@@ -105,6 +107,24 @@ class TestAccounts(unittest.TestCase):
         users = {u.username: u for u in self.auth.list_users()}
         self.assertTrue(users["abcdefgh"].locked)
         self.assertNotIn(DEFAULT_ADMIN_USERNAME, users)
+
+    def test_reset_password_replaces_old_and_unlocks(self):
+        self.auth.register("abcdefgh", self.PW)
+        for _ in range(3):
+            self.auth.login("abcdefgh", "wrong")
+        result = self.auth.reset_password("abcdefgh", "Zyxwvut9#abc")
+        self.assertEqual(result.code, AuthCode.PASSWORD_RESET)
+        self.assertEqual(self.auth.login("abcdefgh", self.PW).code, AuthCode.INVALID_CREDENTIALS)
+        self.assertTrue(self.auth.login("abcdefgh", "Zyxwvut9#abc").ok)
+
+    def test_reset_password_rejects_weak_password_unknown_user_and_admin(self):
+        self.auth.register("abcdefgh", self.PW)
+        self.assertEqual(self.auth.reset_password("abcdefgh", "weak").code, AuthCode.INVALID_PASSWORD)
+        self.assertTrue(self.auth.login("abcdefgh", self.PW).ok)
+        self.assertEqual(self.auth.reset_password("nobodyxx", self.PW).code, AuthCode.NO_SUCH_USER)
+        self.assertEqual(self.auth.reset_password(DEFAULT_ADMIN_USERNAME, self.PW).code,
+                         AuthCode.NO_SUCH_USER)
+        self.assertTrue(self.auth.login(DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD).ok)
 
     def test_lock_user_unknown_or_admin_returns_false(self):
         self.assertFalse(self.auth.lock_user("nobodyxx"))

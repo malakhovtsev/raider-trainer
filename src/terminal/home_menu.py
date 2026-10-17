@@ -1,8 +1,10 @@
-from auth.core import User
+from auth.core import AuthService, User
 from planning.core import InvalidPlanError, WorkoutPlan, load_default_plan
 from workouts.core import (
     SAMPLE_REPORT_PATH, InvalidReportError, Workout, WorkoutService,
 )
+from .admin_menu import AdminMenu
+from .console import prompt_credentials
 from .formatting import ask_yes_no, format_result
 from .menu import Menu
 from .plan_menu import EXERCISE_IDS, PlanMenu
@@ -12,16 +14,20 @@ NO_SUCH_WORKOUT_MESSAGE = "No such workout."
 DATE_FORMAT = "%Y-%m-%d %H:%M"
 
 class HomeMenu(Menu):
-    """Home screen for a logged-in user, or for a guest when user is None.
+    """The homescreen, where the app starts. Everyone starts as a guest (user is None).
 
     Guests get everything except storage: they can do workouts but not save or view them.
+    Logging in or creating an account switches to that user; an admin login opens the
+    admin panel instead and comes back here as a guest.
     """
 
-    def __init__(self, workouts: WorkoutService, user: User | None) -> None:
+    title = "Raider Tracker"
+
+    def __init__(self, auth: AuthService, workouts: WorkoutService) -> None:
         super().__init__()
+        self._auth = auth
         self._workouts = workouts
-        self._user = user
-        self.title = f"Welcome, {user.username}!" if user else "Welcome, guest!"
+        self._user: User | None = None
 
     def _options(self):
         actions = [("Begin new workout", self._begin_workout)]
@@ -30,11 +36,45 @@ class HomeMenu(Menu):
                 ("List workouts", self._list_workouts),
                 ("Import performance report", self._import_report),
                 ("Delete workout", self._delete_workout),
-                ("Log out", self._close),
+                ("Log out", self._log_out),
             ]
         else:
-            actions.append(("Back to main menu", self._close))
+            actions += [
+                ("Log in", self._log_in),
+                ("Create account", self._register),
+            ]
+        actions.append(("Quit", self._close))
         return {str(number): action for number, action in enumerate(actions, start=1)}
+
+    def _on_open(self) -> None:
+        self._greet()
+
+    def _greet(self) -> None:
+        print(f"Welcome, {self._user.username if self._user else 'guest'}!")
+
+    def _log_in(self) -> None:
+        result = self._auth.login(*prompt_credentials())
+        if not result.ok:
+            print(result.message)
+        elif result.user.is_admin:
+            AdminMenu(self._auth).run()
+            print("\nBack on the homescreen.")
+            self._greet()
+        else:
+            self._user = result.user
+            self._greet()
+
+    def _register(self) -> None:
+        result = self._auth.register(*prompt_credentials())
+        print(result.message)
+        if result.ok:
+            self._user = result.user
+            self._greet()
+
+    def _log_out(self) -> None:
+        self._user = None
+        print("Logged out.")
+        self._greet()
 
     def _list_workouts(self) -> None:
         workouts = self._workouts.list_workouts(self._user.username)

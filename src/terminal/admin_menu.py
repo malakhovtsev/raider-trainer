@@ -1,4 +1,5 @@
 from auth.core import AuthService
+from .console import read_password
 from .menu import Menu
 
 NO_SUCH_USER_MESSAGE = "No such regular user."
@@ -17,7 +18,8 @@ class AdminMenu(Menu):
             "1": ("List users", self._list_users),
             "2": ("Lock user", self._lock_user),
             "3": ("Unlock user", self._unlock_user),
-            "4": ("Log out", self._close),
+            "4": ("Reset password", self._reset_password),
+            "5": ("Log out", self._close),
         }
 
     def _list_users(self) -> None:
@@ -39,3 +41,7 @@ class AdminMenu(Menu):
             print(f"{username} unlocked.")
         else:
             print(NO_SUCH_USER_MESSAGE)
+
+    def _reset_password(self) -> None:
+        username = input("Username: ").strip()
+        print(self._auth.reset_password(username, read_password("New password: ")).message)

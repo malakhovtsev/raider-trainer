@@ -37,21 +37,20 @@ class AuthService:
                 lowercase letter, digit and special character.
 
         Returns:
-            AuthResult with code REGISTERED on success, or INVALID_USERNAME,
-            INVALID_PASSWORD or USERNAME_TAKEN on failure.
+            AuthResult with code REGISTERED and user set on success (the new user counts
+            as logged in), or INVALID_USERNAME, INVALID_PASSWORD or USERNAME_TAKEN on failure.
         """
         if not is_valid_username(username):
             return AuthResult(False, AuthCode.INVALID_USERNAME,
                               "Username must be exactly 8 lowercase letters.")
         if not is_valid_password(password):
-            return AuthResult(False, AuthCode.INVALID_PASSWORD,
-                              "Password must be exactly 12 characters with at least one "
-                              "uppercase, lowercase, digit and special character.")
+            return self._invalid_password()
         try:
             self._add_user(username, password, is_admin=False)
         except UsernameTakenError:
             return AuthResult(False, AuthCode.USERNAME_TAKEN, "That username is already taken.")
-        return AuthResult(True, AuthCode.REGISTERED, "Account created.")
+        return AuthResult(True, AuthCode.REGISTERED, "Account created.",
+                          user=User(username, is_admin=False, locked=False))
 
     def login(self, username: str, password: str) -> AuthResult:
         """Check credentials.
@@ -123,6 +122,32 @@ class AuthService:
             True if the account was unlocked. False if it does not exist or is an admin.
         """
         return self._repo.set_locked(username, False)
+
+    def reset_password(self, username: str, new_password: str) -> AuthResult:
+        """Set a new password for a regular account, and unlock it.
+
+        Intended for the admin panel; this method does not check who is calling.
+
+        Args:
+            username: The account to reset.
+            new_password: Must meet the same rules as at registration.
+
+        Returns:
+            AuthResult with code PASSWORD_RESET on success, or INVALID_PASSWORD or
+            NO_SUCH_USER (also for admin accounts) on failure.
+        """
+        if not is_valid_password(new_password):
+            return self._invalid_password()
+        salt = os.urandom(16)
+        if not self._repo.set_password(username, self._hash_password(new_password, salt), salt):
+            return AuthResult(False, AuthCode.NO_SUCH_USER, "No such regular user.")
+        return AuthResult(True, AuthCode.PASSWORD_RESET, f"Password reset; {username} is unlocked.")
+
+    @staticmethod
+    def _invalid_password() -> AuthResult:
+        return AuthResult(False, AuthCode.INVALID_PASSWORD,
+                          "Password must be exactly 12 characters with at least one "
+                          "uppercase, lowercase, digit and special character.")
 
     def _add_user(self, username: str, password: str, is_admin: bool) -> None:
         salt = os.urandom(16)
