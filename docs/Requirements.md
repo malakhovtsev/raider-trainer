@@ -50,36 +50,36 @@
 
 | ID | Short Description | Status | Developers Assigned | Developers Who Completed | Standalone/Dependent | Priority | Critical/Not Critical |
 |---|---|---|---|---|---|---|---|
-| **4.1** | **Authentication System** | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | D: Needs Remote Database | 5 | Critical |
-| 4.2 | System shall provide a single login for users and admins | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 4.3 | Username shall be exactly 8 lowercase characters | In Progress | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 4.4 | Password shall be exactly 12 characters with 1 upper, 1 lower, 1 numeric, 1 special | In Progress | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 4.5 | After 3 failed login attempts, a given user account shall be locked | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | D: Needs Remote Database | 5 | Critical |
-| 4.6 | Locked accounts shall require reactivation by an admin | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | D: Needs Remote Database | 5 | Critical |
+| **4.1** | **Authentication System** | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 4.2 | System shall provide a single login for users and admins | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 4.3 | Username shall be exactly 8 lowercase characters | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 4.4 | Password shall be exactly 12 characters with 1 upper, 1 lower, 1 numeric, 1 special | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 4.5 | After 3 failed login attempts, a given user account shall be locked | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 4.6 | Locked accounts shall require reactivation by an admin | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
 
 ## 5. Local Database
 
 | ID | Short Description | Status | Developers Assigned | Developers Who Completed | Standalone/Dependent | Priority | Critical/Not Critical |
 |---|---|---|---|---|---|---|---|
-| **5.1** | **Local Database (simple JSONs)** | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 5.2 | Local database stores workout progress | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | D: Workout Outputs | 5 | Critical |
+| **5.1** | **Local Database (simple JSONs)** | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 5.2 | Local database stores workout progress | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
 | 5.3 | Fetch to Remote Database (workout progress per user) | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | D: Need Remote Database | 4 | Noncritical |
 
 ## 6. Remote Database
 
 | ID | Short Description | Status | Developers Assigned | Developers Who Completed | Standalone/Dependent | Priority | Critical/Not Critical |
 |---|---|---|---|---|---|---|---|
-| **6.1** | **Remote Database (Probably SQLite)** | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 4 | Noncritical |
-| 6.2 | Database stores user account names | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Noncritical |
-| 6.3 | Database stores user account passwords | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Noncritical |
-| 6.4 | Database stores user account locked status | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Noncritical |
-| 6.5 | Database stores "saved workouts" per user | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 2 | Noncritical |
+| **6.1** | **Remote Database (Probably SQLite)** | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 4 | Noncritical |
+| 6.2 | Database stores user account names | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Noncritical |
+| 6.3 | Database stores user account passwords | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Noncritical |
+| 6.4 | Database stores user account locked status | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Noncritical |
+| 6.5 | Database stores "saved workouts" per user | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 2 | Noncritical |
 
 ## 7. Admin System
 
 | ID | Short Description | Status | Developers Assigned | Developers Who Completed | Standalone/Dependent | Priority | Critical/Not Critical |
 |---|---|---|---|---|---|---|---|
-| **7.1** | **Admin System** | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 7.2 | Admins can view a list of all registered user accounts | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 7.3 | Admins can view whether each account is locked | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
-| 7.4 | Admins can unlock any account | Incomplete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | TBD | S | 5 | Critical |
+| **7.1** | **Admin System** | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 7.2 | Admins can view a list of all registered user accounts | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 7.3 | Admins can view whether each account is locked | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
+| 7.4 | Admins can unlock any account | Complete | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | [Andrii Malakhovtsev](https://github.com/malakhovtsev) | S | 5 | Critical |
