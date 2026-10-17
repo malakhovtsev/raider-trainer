@@ -116,15 +116,18 @@ class WorkoutSession:
             self._finish_set()
 
     def end_set(self) -> None:
-        """End the current set early, keeping the reps so far (e.g. the user gives up).
+        """End the current set early (e.g. the user gives up or skips the exercise).
 
-        Also works before the weight is set, which skips the exercise (0 reps).
+        The planned reps that weren't done count as failed, so performance reflects them:
+        3 of 12 reps done gives 3 complete, 9 failed. Before the weight is set, this skips
+        the exercise: 0 complete, all planned reps failed.
 
         Raises:
             SessionStateError: If the current item is not an exercise.
         """
         if self._state not in (SessionState.WAITING_FOR_WEIGHT, SessionState.IN_SET):
             raise SessionStateError("There's no set to end.")
+        self._reps_failed += self.reps_left
         self._finish_set()
 
     def end_rest(self) -> None:
