@@ -3,6 +3,7 @@ from planning.core import InvalidPlanError, WorkoutPlan, load_default_plan
 from workouts.core import WorkoutService
 from .admin_menu import AdminMenu
 from .console import ask_yes_no, prompt_credentials
+from .formatting import format_plan_entry
 from .menu import Menu
 from .plan_menu import PlanMenu
 from .saved_workouts_menu import SavedWorkoutsMenu
@@ -74,14 +75,19 @@ class HomeMenu(Menu):
 
     def _begin_workout(self) -> None:
         if ask_yes_no("Plan your own workout?"):
-            plan, title = WorkoutPlan(EXERCISE_IDS), "Plan workout"
+            plan = WorkoutPlan(EXERCISE_IDS)
+            menu = PlanMenu(plan, "Plan workout")
+            menu.run()
+            if not menu.started:
+                return
         else:
+            # the default workout starts right away, as in the flowchart
             try:
-                plan, title = load_default_plan(EXERCISE_IDS), "Default workout"
+                plan = load_default_plan(EXERCISE_IDS)
             except InvalidPlanError as e:
                 print(e)
                 return
-        menu = PlanMenu(plan, title)
-        menu.run()
-        if menu.started:
-            SessionRunner(plan, self._workouts, self._user).run()
+            print("\nDefault workout:")
+            for entry in plan.entries:
+                print(f"  {format_plan_entry(entry)}")
+        SessionRunner(plan, self._workouts, self._user).run()
