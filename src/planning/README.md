@@ -74,7 +74,7 @@ The [session](../session/README.md) turns each plan item into one report item, i
 |---|---|
 | `name` | `name` (same) |
 | `reps` | `reps_complete`: full-range reps, as judged by OpenCV. Equals `reps` unless the set was ended early |
-| *(not in the plan)* | `reps_failed`: partial reps, recorded but not counted toward `reps` |
+| *(not in the plan)* | `reps_failed`: partial reps, plus the planned reps not done if the set was ended early |
 | *(not in the plan)* | `weight`: added by the session, detected before the set (OCR or typed in) |
 | `rest_period` + `duration` | copied as-is |
 
