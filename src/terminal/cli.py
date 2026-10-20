@@ -1,5 +1,5 @@
-from auth.core import AuthService, UserRepository
-from workouts.core import WorkoutRepository, WorkoutService
+from auth import AuthService, UserRepository
+from workouts import WorkoutRepository, WorkoutService
 from .home_menu import HomeMenu
 
 def main() -> None:

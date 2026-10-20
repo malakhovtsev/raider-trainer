@@ -1,7 +1,7 @@
 import unittest
 
-from auth.core import AuthCode, AuthService, User, UserRepository, is_valid_password, is_valid_username
-from auth.core.service import DEFAULT_ADMIN_PASSWORD, DEFAULT_ADMIN_USERNAME
+from auth import AuthCode, AuthService, User, UserRepository, is_valid_password, is_valid_username
+from auth.service import DEFAULT_ADMIN_PASSWORD, DEFAULT_ADMIN_USERNAME
 
 class TestIsValidUsername(unittest.TestCase):
     def test_exactly_eight_lowercase_is_valid(self):

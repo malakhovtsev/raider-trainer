@@ -4,12 +4,12 @@ Runs a workout: takes a [workout plan](../planning/README.md), goes through it s
 
 ## For the front end
 
-**Import only from `session.core`.** It has no printing or input, and **it never waits**: every method updates the session and returns immediately. You feed it events (a typed weight, a rep the camera saw, a button press), so it fits a Qt timer or button callback without threads or async. Call it from one thread; for Qt, the main thread.
+**Import from `session` itself, not its files.** It has no printing or input, and **it never waits**: every method updates the session and returns immediately. You feed it events (a typed weight, a rep the camera saw, a button press), so it fits a Qt timer or button callback without threads or async. Call it from one thread; for Qt, the main thread.
 
 ```python
-from session.core import SessionState, WorkoutSession
+from session import SessionState, WorkoutSession
 
-session = WorkoutSession(plan)              # a planning.core.WorkoutPlan with at least one exercise
+session = WorkoutSession(plan)              # a planning.WorkoutPlan with at least one exercise
 
 # what to show depends on session.state:
 if session.state == SessionState.WAITING_FOR_WEIGHT:
@@ -49,13 +49,13 @@ Calling a method in the wrong state, e.g. `record_rep()` while resting, raises `
 | `set_number`, `set_count` | "Set 2 of 5"; during a rest, the set just done |
 | `next_entry` | The item after the current one, for "Up next"; `None` at the end |
 | `elapsed_seconds` | Workout timer; stops when finished |
-| `results` | Finished items so far: `ExerciseResult` / `RestPeriod` from `workouts.core` |
+| `results` | Finished items so far: `ExerciseResult` / `RestPeriod` from `workouts` |
 | `set_weight(weight)`, `record_rep(full_range)`, `end_set()`, `end_rest()`, `skip()` | Events, see above |
 | `report()` | The performance report JSON; only when finished |
 
 ## Plugging in OCR and OpenCV
 
-Tuttle's code implements two small interfaces from `session.core`. The app gives them camera frames:
+Tuttle's code implements two small interfaces from `session`. The app gives them camera frames:
 
 ```python
 class RepDetector:                                  # one per set

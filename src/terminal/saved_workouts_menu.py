@@ -1,5 +1,5 @@
-from auth.core import User
-from workouts.core import SAMPLE_REPORT_PATH, InvalidReportError, WorkoutService
+from auth import User
+from workouts import SAMPLE_REPORT_PATH, InvalidReportError, WorkoutService
 from .console import read_int
 from .formatting import format_workout
 from .menu import Menu

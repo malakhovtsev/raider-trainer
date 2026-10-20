@@ -1,6 +1,6 @@
-from auth.core import AuthService, User
-from planning.core import InvalidPlanError, WorkoutPlan, load_default_plan
-from workouts.core import WorkoutService
+from auth import AuthService, User
+from planning import InvalidPlanError, WorkoutPlan, load_default_plan
+from workouts import WorkoutService
 from .admin_menu import AdminMenu
 from .console import ask_yes_no, prompt_credentials
 from .formatting import format_plan_entry

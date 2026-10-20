@@ -4,10 +4,10 @@ Builds the plan for a workout session: which exercises, how many reps, and rests
 
 ## For the front end
 
-**Import only from `planning.core`.** Like `auth.core` and `workouts.core`, it has no printing or input.
+**Import from `planning` itself, not its files.** It has no printing or input.
 
 ```python
-from planning.core import InvalidPlanError, WorkoutPlan, load_default_plan
+from planning import InvalidPlanError, WorkoutPlan, load_default_plan
 
 library = exercise_library.keys()          # ids the user may pick, e.g. "pushup"
 

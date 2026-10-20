@@ -2,8 +2,8 @@ import time
 from collections.abc import Callable
 
 from formats import is_number
-from planning.core import PlanEntry, PlannedExercise, PlannedRest, WorkoutPlan
-from workouts.core import Entry, ExerciseResult, RestPeriod, to_report
+from planning import PlanEntry, PlannedExercise, PlannedRest, WorkoutPlan
+from workouts import Entry, ExerciseResult, RestPeriod, to_report
 from .state import SessionState, SessionStateError
 
 class WorkoutSession:

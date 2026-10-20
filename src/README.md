@@ -1,6 +1,6 @@
 # Source
 
-Each folder is one part of the app. The logic packages have a `core/` folder: that's the only part other code should import, and it never prints or asks for input.
+Each folder is one part of the app. Import a package itself (`from auth import AuthService`), not its files: its `__init__.py` is the public API. The logic packages never print or ask for input.
 
 | Folder | What it does | Owner |
 |---|---|---|

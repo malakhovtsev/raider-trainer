@@ -1,5 +1,5 @@
-from planning.core import PlanEntry, PlannedRest
-from workouts.core import Entry, RestPeriod, Workout
+from planning import PlanEntry, PlannedRest
+from workouts import Entry, RestPeriod, Workout
 
 DATE_FORMAT = "%Y-%m-%d %H:%M"
 

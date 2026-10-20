@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .models import Workout
-from ..data.repository import StoredWorkout, WorkoutRepository
+from .repository import StoredWorkout, WorkoutRepository
 from .report import load_report_file, parse_report, to_report
 
 class WorkoutService:

@@ -4,11 +4,11 @@ Saves finished workouts per user, from the performance report JSON produced at t
 
 ## For the front end
 
-**Import only from `workouts.core`.** Like `auth.core`, it has no printing or input.
+**Import from `workouts` itself, not its files.** It has no printing or input.
 
 ```python
-from auth.core import AuthService, UserRepository
-from workouts.core import InvalidReportError, WorkoutRepository, WorkoutService
+from auth import AuthService, UserRepository
+from workouts import InvalidReportError, WorkoutRepository, WorkoutService
 
 auth = AuthService(UserRepository())
 workouts = WorkoutService(WorkoutRepository())

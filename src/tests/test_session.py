@@ -1,9 +1,9 @@
 import random
 import unittest
 
-from planning.core import InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan
-from workouts.core import ExerciseResult, RestPeriod, parse_report
-from session.core import (
+from planning import InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan
+from workouts import ExerciseResult, RestPeriod, parse_report
+from session import (
     DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
     feed_frame,
 )
