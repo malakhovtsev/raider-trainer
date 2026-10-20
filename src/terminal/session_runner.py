@@ -1,9 +1,9 @@
-from auth.core import User
-from planning.core import WorkoutPlan
-from session.core import (
+from auth import User
+from planning import WorkoutPlan
+from session import (
     DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
 )
-from workouts.core import WorkoutService
+from workouts import WorkoutService
 from .console import ask_yes_no
 from .formatting import format_result
 

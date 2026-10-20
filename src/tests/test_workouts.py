@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from auth.core import AuthService, UserRepository
-from workouts.core import (
+from auth import AuthService, UserRepository
+from workouts import (
     SAMPLE_REPORT_PATH, ExerciseResult, InvalidReportError, RestPeriod, UnknownUserError,
     WorkoutRepository, WorkoutService, parse_report,
 )

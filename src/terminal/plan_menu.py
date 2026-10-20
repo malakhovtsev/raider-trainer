@@ -1,4 +1,4 @@
-from planning.core import InvalidPlanError, WorkoutPlan
+from planning import InvalidPlanError, WorkoutPlan
 from .console import read_int
 from .formatting import format_plan_entry
 from .menu import Menu

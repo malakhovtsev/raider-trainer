@@ -1,4 +1,4 @@
-from auth.core import AuthService
+from auth import AuthService
 from .console import read_password
 from .menu import Menu
 

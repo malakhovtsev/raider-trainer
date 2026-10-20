@@ -1,6 +1,6 @@
 # Terminal app
 
-Development-only terminal app for trying [auth](../auth/README.md), [workouts](../workouts/README.md), [planning](../planning/README.md) and [sessions](../session/README.md) without the GUI or a camera. It contains no app logic, only menus that call `auth.core`, `workouts.core`, `planning.core` and `session.core`, so the front end never needs it.
+Development-only terminal app for trying [auth](../auth/README.md), [workouts](../workouts/README.md), [planning](../planning/README.md) and [sessions](../session/README.md) without the GUI or a camera. It contains no app logic, only menus that call `auth`, `workouts`, `planning` and `session`, so the front end never needs it.
 
 ## Run it
 

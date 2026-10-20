@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from planning.core import (
+from planning import (
     DEFAULT_PLAN_PATH, InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan,
     load_default_plan, load_plan_file,
 )

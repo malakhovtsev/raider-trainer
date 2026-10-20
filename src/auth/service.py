@@ -1,5 +1,5 @@
 from .models import AuthCode, AuthResult, User
-from ..data.repository import StoredUser, UserRepository, UsernameTakenError
+from .repository import StoredUser, UserRepository, UsernameTakenError
 from .passwords import hash_password, verify_password
 from .validation import is_valid_password, is_valid_username
 
