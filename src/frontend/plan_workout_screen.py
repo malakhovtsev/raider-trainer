@@ -1,94 +1,285 @@
 
-from PyQt6.QtWidgets import QWidget, QGroupBox, QGridLayout, QHBoxLayout, QVBoxLayout, QFrame, QPushButton, QLabel
+import datetime as dt
+
+from PyQt6.QtWidgets import QWidget, QGroupBox, QGridLayout, QHBoxLayout, QVBoxLayout, QFrame, QPushButton, QLabel, QScrollArea
 from PyQt6.QtCore import Qt
 
 from frontend import STYLESHEETS_PATH
 
 class PlanWorkoutScreen(QWidget):
-    def __init__(self, options, plans, start_available, navigate_home, select_preset, start_workout, use_option, remove_plan):
+    def __init__(self, exercise_info, exercise_order, plan_details_defaults, workout_plan, select_area, select_index, navigate_home, navigate_presets, start_workout, modify_selection, modify_details, modify_plan):
         super().__init__()
 
         with open(STYLESHEETS_PATH + "plan_workout_screen.qss") as stylesheet:
             self.setStyleSheet(stylesheet.read())
 
-        pws_full, pws_full_l = self, QGridLayout()
-        pws_content_box, pws_content_box_l = QGroupBox(), QHBoxLayout()
-        pws_options_box = QGroupBox("Workout Options")
-        pws_plan_box = QGroupBox("Workout Planned")
-        pws_center_col, pws_center_col_l = QFrame(), QVBoxLayout()
-        pws_home_btn = QPushButton("Home")
-        pws_preset_btn = QPushButton("Use Preset")
-        pws_start_btn = QPushButton("Start Workout")
+        self.select_area = select_area
+        self.select_index = select_index
 
-        pws_home_btn.clicked.connect(navigate_home)
-        pws_preset_btn.clicked.connect(select_preset)
-        pws_start_btn.clicked.connect(start_workout)
+        self.modify_selection = modify_selection #(select_area, select_index)
+        self.modify_details = modify_details #(area, index, field, increase)
+        self.modify_plan = modify_plan #(index, action, exercise)
 
-        pws_full.setLayout(pws_full_l)
-        pws_full_l.addWidget(pws_content_box, 0, 0, Qt.AlignmentFlag.AlignCenter)
+        screen_l = QGridLayout()
 
-        pws_content_box.setLayout(pws_content_box_l)
-        pws_content_box.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        pws_content_box_l.addWidget(pws_plan_box)
-        pws_content_box_l.addWidget(pws_center_col)
-        pws_content_box_l.addWidget(pws_options_box)
+        rest_button = QPushButton("Rest")
 
-        self.options_box = pws_options_box
-        self.set_options(options, use_option)
+        rest_button.clicked.connect(lambda: modify_selection("Rest", None))
 
-        self.plan_box = pws_plan_box
-        self.set_plans(plans, remove_plan)
+        exercise_library_area = self._generate_exercise_library_area(exercise_info, exercise_order, select_area, select_index)
 
-        self.start_button = pws_start_btn
-        self.set_start_available(start_available)
+        plan_details_area = self._generate_plan_details_area(exercise_info, exercise_order, plan_details_defaults, workout_plan, select_area, select_index)
 
-        pws_center_col.setLayout(pws_center_col_l)
-        pws_center_col_l.addStretch()
-        pws_center_col_l.addWidget(pws_home_btn)
-        #pws_center_col_l.addWidget(pws_preset_btn)
-        pws_center_col_l.addWidget(pws_start_btn)
+        workout_plan_area = self._generate_workout_plan_area(exercise_info, workout_plan, select_area, select_index)
 
-    def set_options(self, options, use_option):
-        options_box_l = QVBoxLayout()
-        self.options_box.setLayout(options_box_l)
-        for index, option in enumerate(options):
-            options_box_l.addWidget(self.workout_options_box_item(option, index, use_option))
-        options_box_l.addStretch()
+        navigation_buttons_frame = QFrame()
+        navigation_buttons_frame_l = QGridLayout()
+        presets_button = QPushButton("Presets")
+        home_button = QPushButton("Home")
 
-    def set_plans(self, plans, remove_plan):
-        plan_box_l = QVBoxLayout()
-        self.plan_box.setLayout(plan_box_l)
-        for index, plan in enumerate(plans):
-            plan_box_l.addWidget(self.workout_plans_box_item(plan, index, remove_plan))
-        plan_box_l.addStretch()
+        presets_button.clicked.connect(navigate_presets)
+        home_button.clicked.connect(navigate_home)
 
-    def set_start_available(self, available):
-        self.start_button.setEnabled(available)
+        clear_button = QPushButton("Clear")
 
-    def workout_options_box_item(self, exercise_name, option_index, use_option):
-        opt_box, opt_box_l = QGroupBox(), QHBoxLayout()
-        opt_box_lbl = QLabel(exercise_name)
-        opt_box_use_btn = QPushButton("Use Exercise")
+        clear_button.clicked.connect(lambda: modify_plan(None, "clear", None))
 
-        opt_box_use_btn.clicked.connect(lambda: use_option(option_index))
+        start_button_frame = QFrame()
+        start_button_frame_l = QGridLayout()
+        start_button = QPushButton("Start")
+        time_label = QLabel("0 min")
+        reps_label = QLabel("0 reps")
 
-        opt_box.setLayout(opt_box_l)
-        opt_box_l.addWidget(opt_box_lbl)
-        opt_box_l.addStretch()
-        opt_box_l.addWidget(opt_box_use_btn)
+        start_button.clicked.connect(start_workout)
 
-        return opt_box
+        plan_adjust_buttons_frame = QFrame()
+        plan_adjust_buttons_frame_l = QGridLayout()
+        move_up_button = QPushButton("Up")
+        delete_button = QPushButton("Delete")
+        move_down_button = QPushButton("Down")
 
-    def workout_plans_box_item(self, exercise_name, plan_index, remove_plan):
-        item_box, item_box_l = QGroupBox(), QHBoxLayout()
-        item_box_lbl = QLabel(exercise_name)
-        item_box_remove_btn = QPushButton("Remove")
+        plan_adjust_buttons_frame.setLayout(plan_adjust_buttons_frame_l)
+        plan_adjust_buttons_frame_l.addWidget(move_up_button, 0, 0, Qt.AlignmentFlag.AlignCenter)
+        plan_adjust_buttons_frame_l.addWidget(delete_button, 0, 1, Qt.AlignmentFlag.AlignCenter)
+        plan_adjust_buttons_frame_l.addWidget(move_down_button, 0, 2) # left off here
 
-        item_box_remove_btn.clicked.connect(lambda: remove_plan(plan_index))
+        if select_area == "Plan":
+            move_up_button.clicked.connect(lambda: modify_plan(self.select_index, "move_up", None))
+            delete_button.clicked.connect(lambda: modify_plan(self.select_index, "delete", None))
+            move_down_button.clicked.connect(lambda: modify_plan(self.select_index, "move_down", None))
 
-        item_box.setLayout(item_box_l)
-        item_box_l.addWidget(item_box_lbl)
-        item_box_l.addStretch()
-        item_box_l.addWidget(item_box_remove_btn)
+    def _generate_exercise_library_area(self, exercise_info, exercise_order, select_area, select_index):
+        exercise_library_area = QGroupBox()
+        exercise_library_scroll = QScrollArea(exercise_library_area)
+        exercise_library_scroll_l = QVBoxLayout()
+        exercise_library_scroll.setLayout(exercise_library_scroll_l)
 
-        return item_box
+        # expects exercise order schema:
+        # [
+        #   str,
+        #   ...
+        # ]
+
+        for index, exercise in enumerate(exercise_order):
+
+            # expects exercise info schema:
+            # {
+            #   str: {
+            #     "name": str,
+            #     "description": str,
+            #   }
+            # }
+
+            exercise_library_item = QPushButton()
+            exercise_library_item_l = QGridLayout()
+            exercise_library_icon_label = QLabel()
+            exercise_library_item_title_label = QLabel(exercise_info[exercise]["name"])
+            exercise_library_item_description_label = QLabel(exercise_info[exercise]["description"])
+
+            exercise_library_item_l.addWidget(exercise_library_icon_label, 0, 0, Qt.AlignmentFlag.AlignCenter)
+            exercise_library_item_l.addWidget(exercise_library_item_title_label, 1, 0, Qt.AlignmentFlag.AlignLeft)
+            exercise_library_item_l.addWidget(exercise_library_item_description_label, 0, 1, 1, 2, Qt.AlignmentFlag.AlignLeft)
+
+            exercise_library_scroll_l.addWidget(exercise_library_item)
+        
+        exercise_library_scroll_l.addStretch()
+
+        return exercise_library_area
+
+    def _generate_plan_details_area(self, exercise_info, exercise_order, plan_details_defaults, workout_plan, select_area, select_index):
+        plan_details_area = QGroupBox()
+        plan_details_area_l = QVBoxLayout()
+        plan_details_title_label = QLabel()
+        plan_details_icon_label = QLabel()
+        plan_details_time_field_label = QLabel("Time")
+        plan_details_time_field_frame = QFrame()
+        plan_details_time_field_frame_l = QHBoxLayout()
+        plan_details_time_reduce_button = QPushButton("-")
+        plan_details_time_field = QLabel()
+        plan_details_time_increase_button = QPushButton("+")
+        plan_details_reps_field_label = QLabel("Goal")
+        plan_details_reps_field_frame = QFrame()
+        plan_details_reps_field_frame_l = QHBoxLayout()
+        plan_details_reps_reduce_button = QPushButton("-")
+        plan_details_reps_field = QLabel()
+        plan_details_reps_increase_button = QPushButton("+")
+        plan_details_reps_units_label = QLabel("seconds per rep")
+        plan_details_add_button = QPushButton("Add")
+
+        plan_details_area.setLayout(plan_details_area_l)
+        plan_details_area_l.addWidget(plan_details_title_label)
+        plan_details_area_l.addWidget(plan_details_icon_label)
+        plan_details_area_l.addWidget(plan_details_time_field_label)
+        plan_details_area_l.addWidget(plan_details_time_field_frame)
+        plan_details_area_l.addWidget(plan_details_reps_field_label)
+        plan_details_area_l.addWidget(plan_details_reps_field_frame)
+        plan_details_area_l.addWidget(plan_details_reps_units_label)
+        plan_details_area_l.addStretch()
+        plan_details_area_l.addWidget(plan_details_add_button)
+
+        plan_details_time_field_frame.setLayout(plan_details_time_field_frame_l)
+        plan_details_time_field_frame_l.addWidget(plan_details_time_reduce_button)
+        plan_details_time_field_frame_l.addStretch()
+        plan_details_time_field_frame_l.addWidget(plan_details_time_field)
+        plan_details_time_field_frame_l.addStretch()
+        plan_details_time_field_frame_l.addWidget(plan_details_time_increase_button)
+
+        plan_details_reps_field_frame.setLayout(plan_details_reps_field_frame_l)
+        plan_details_reps_field_frame_l.addWidget(plan_details_reps_reduce_button)
+        plan_details_reps_field_frame_l.addStretch()
+        plan_details_reps_field_frame_l.addWidget(plan_details_reps_field)
+        plan_details_reps_field_frame_l.addStretch()
+        plan_details_reps_field_frame_l.addWidget(plan_details_reps_increase_button)
+
+        if select_area == None:
+
+            plan_details_add_button.hide()
+
+        elif select_area == "Rest":
+
+            # expects defaults schema:
+            # {
+            #   "rest": {
+            #     "time": num
+            #   }
+            #   "exercises": {
+            #     str: {
+            #       "time": num,
+            #       "reps": num,
+            #     }
+            #   }
+            # }
+
+            plan_details_title_label.setText("Rest")
+
+            time_default = plan_details_defaults["rest"]["time"]
+            time_default_delta = dt.timedelta(minutes=time_default)
+            time_string = str(time_default_delta)
+            plan_details_time_field.setText(time_string)
+
+            plan_details_reps_field_label.hide()
+            plan_details_reps_field_frame.hide()
+
+        elif select_area == "Library":
+
+            # expects defaults schema:
+            # {
+            #   "rest": {
+            #     "time": num
+            #   }
+            #   "exercises": {
+            #     str: {
+            #       "time": num,
+            #       "reps": num,
+            #     }
+            #   }
+            # }
+
+            exercise = exercise_order[select_index]
+
+            exercise_name = exercise_info[exercise]["name"]
+            plan_details_title_label.setText(exercise_name)
+
+            time_default = plan_details_defaults["exercises"][exercise]["time"]
+            time_default_delta = dt.timedelta(minutes=time_default)
+            time_string = str(time_default_delta)
+            plan_details_time_field.setText(time_string)
+
+            reps_default = plan_details_defaults["exercises"][exercise]["reps"]
+            reps_string = str(reps_default)
+            plan_details_reps_field.setText(reps_string)
+
+        elif select_area == "Plan":
+
+            # expects workout plan schema:
+            # [
+            #   {
+            #     "exercise": str,
+            #     "time": num,
+            #     "reps": num,
+            #   },
+            #   ...
+            # ]
+
+            exercise = workout_plan[select_index]["exercise"]
+
+            exercise_name = exercise_info[exercise]["name"]
+            plan_details_title_label.setText(exercise_name)
+
+            time_value = workout_plan[select_index]["time"]
+            time_value_delta = dt.timedelta(minutes=time_value)
+            time_string = str(time_value_delta)
+            plan_details_time_field.setText(time_string)
+
+            reps_value = workout_plan[select_index]["reps"]
+            reps_string = str(reps_value)
+            plan_details_reps_field.setText(reps_string)
+
+    def _generate_workout_plan_area(self, exercise_info, workout_plan, select_area, select_index):
+        workout_plan_area = QGroupBox()
+        workout_plan_area_scroll = QScrollArea(workout_plan_area)
+        workout_plan_area_scroll_l = QVBoxLayout()
+        workout_plan_area_scroll.setLayout(workout_plan_area_scroll_l)
+
+        for index, plan_block in enumerate(workout_plan):
+            workout_plan_block = QPushButton()
+            workout_plan_block_l = QHBoxLayout()
+            workout_plan_block_title = QLabel()
+            workout_plan_block_time = QLabel()
+
+            workout_plan_block.setLayout(workout_plan_block_l)
+
+            # expects workout plan schema:
+            # [
+            #   {
+            #     "exercise": str,
+            #     "time": num,
+            #     "reps": num,
+            #   },
+            #   ...
+            # ]
+
+            # expects exercise info schema:
+            # {
+            #   str: {
+            #     "name": str,
+            #     "description": str,
+            #   }
+            # }
+
+            exercise = plan_block["exercise"]
+            exercise_name = exercise_info[exercise]["name"]
+            plan_block_time = plan_block["time"]
+
+            workout_plan_block_title.setText(exercise_name)
+            workout_plan_block_time.setText(f"{plan_block_time} min")
+
+            workout_plan_block_l.addWidget(workout_plan_block_title)
+            workout_plan_block_l.addStretch()
+            workout_plan_block_l.addWidget(workout_plan_block_time)
+
+            workout_plan_area_scroll_l.addWidget(workout_plan_block)
+        
+        workout_plan_area_scroll_l.addStretch()
+
+        return workout_plan_area
