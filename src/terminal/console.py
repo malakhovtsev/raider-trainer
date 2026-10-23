@@ -1,4 +1,7 @@
+import math
 import sys
+import time
+from collections.abc import Callable
 from getpass import getpass
 
 def read_password(prompt: str = "Password: ") -> str:
@@ -65,3 +68,35 @@ def read_int(prompt: str) -> int:
     # anything that isn't a whole number becomes 0, which callers reject with their own message
     text = input(prompt).strip().lstrip("#")
     return int(text) if text.isdigit() else 0
+
+def wait_for_enter_with_timer(seconds_left: Callable[[], float], label: str) -> None:
+    """Show a live countdown on one line until the user presses Enter; keeps waiting after 0."""
+    if not sys.stdin.isatty():
+        # piped input can't be polled; just wait for the line
+        input(f"{label}: {seconds_left():.0f}s. Press Enter to continue. ")
+        return
+    while True:
+        left = seconds_left()
+        status = f"{label}: {math.ceil(left)}s left" if left > 0 else f"{label} over"
+        # padded so a shorter line fully covers the previous one
+        sys.stdout.write(f"\r{status}. Press Enter to continue. ".ljust(60))
+        sys.stdout.flush()
+        if _enter_pressed(timeout=0.25):
+            sys.stdout.write("\n")
+            return
+
+def _enter_pressed(timeout: float) -> bool:
+    if sys.platform == "win32":
+        import msvcrt
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if msvcrt.kbhit() and msvcrt.getwch() in ("\r", "\n"):
+                return True
+            time.sleep(0.02)
+        return False
+    import select
+    ready, _, _ = select.select([sys.stdin], [], [], timeout)
+    if ready:
+        sys.stdin.readline()
+        return True
+    return False

@@ -18,18 +18,19 @@ Enter the number of an option and press Enter.
 The app starts on the **homescreen** as a guest, like the flowchart. The homescreen offers:
 
 - **Log in** and **Create account** (guests only). Creating an account logs you in.
-- Logging in as `admin` (password `Admin#Pass13`) opens the **admin panel**: **List users**, **Lock user**, **Unlock user**, **Reset password** (also unlocks), **Log out** (back to the homescreen as a guest).
+- Logging in as the admin (accounts are in `data/accounts.json`) opens the **admin panel**: **List users**, **Lock user**, **Unlock user**, **Reset password** (also unlocks), **Log out** (back to the homescreen as a guest).
 - For everyone, guests included:
-  - **Begin new workout**: asks "Plan your own workout?". **n** loads the default workout (`data/workout_plan.json`), **y** starts an empty plan. Either way it opens the **planning menu**:
+  - **Begin new workout**: asks "Plan your own workout?". **n** starts the default workout (`data/workout_plan.json`) right away; **y** opens the **planning menu**:
     - **Show plan**, **Add exercise**, **Add rest**, **Remove item**, **Move item**: edit the plan. Items are numbered from 1.
+    - **Load plan from file**, **Save plan to file**: plans are JSON files; type a path.
     - **Start workout**: checks the plan and starts the **workout session** (below).
     - **Cancel**: back to the homescreen.
   - **Workout session**, following the flowchart:
     - First it asks whether to **simulate reps** with the dummy rep detector, or type each one.
     - Before each set: **Enter weight manually?** **y** to type it, **n** for the dummy OCR, **s** to skip the exercise.
-    - During a set: type **f** (full rep), **p** (partial rep) or **e** (end set early), or watch the simulated reps. Only full reps count down.
-    - Rests: press Enter when you're ready.
-    - At the end: a summary with performance per exercise, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
+    - During a set: type **f** (full rep), **p** (partial rep) or **n** (next set), or watch the simulated reps. Only full reps count down, and the set ends only when you choose.
+    - Rests: a live countdown; press Enter when you're ready for the next set.
+    - At the end: a summary with performance per exercise, **Was the workout easy or hard?** with advice for your next plan, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
   - **View saved workouts** (logged-in users only; guests have no storage) shows your saved workouts, newest first, with their `#` id, and offers:
     - **List workouts**: show them again.
     - **Import performance report**: asks for a JSON file path. Press Enter to use the hardcoded test report, `data/performance_report.json`.
@@ -43,6 +44,6 @@ To exit, choose **Quit** on the homescreen, or press Ctrl+C.
 
 - **Lockout:** create `abcdefgh` / `Abcdefg1!xyz`, fail the login 3 times, log in as `admin`, choose **List users** (it shows `LOCKED`), then **Unlock user** or **Reset password**.
 - **Planning:** choose **Begin new workout**, answer **y**, and try **Start workout** on the empty plan (refused), adding `squat` (not in the library), then build a plan and start it.
-- **A whole workout:** **Begin new workout** → **n** (default plan) → **Start workout** → **y** (simulate) → **n** for each weight (dummy OCR) → Enter at each rest → save it, then open **View saved workouts**.
+- **A whole workout:** **Begin new workout** → **n** (default plan) → **y** (simulate) → **n** for each weight (dummy OCR) → Enter at each rest → save it, then open **View saved workouts**.
 - **Guest mode:** just start the app. **Begin new workout** works as usual, but the saved-workout options aren't there until you log in.
 - **Workouts per user:** import the sample as one user, then log in as another. Their list is empty, and they can't delete the first user's workout by its id.

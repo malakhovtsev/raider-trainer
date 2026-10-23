@@ -10,7 +10,7 @@ from .saved_workouts_menu import SavedWorkoutsMenu
 from .session_runner import SessionRunner
 
 # stand-in for the exercise library until it's in main; the app will pass the library's ids
-EXERCISE_IDS = ("pushup", "biceps_curl", "db_press")
+EXERCISE_IDS = ("pushup", "biceps_curl")
 
 class HomeMenu(Menu):
     """The homescreen, where the app starts. Everyone starts as a guest (user is None).
@@ -75,11 +75,11 @@ class HomeMenu(Menu):
 
     def _begin_workout(self) -> None:
         if ask_yes_no("Plan your own workout?"):
-            plan = WorkoutPlan(EXERCISE_IDS)
-            menu = PlanMenu(plan, "Plan workout")
+            menu = PlanMenu(WorkoutPlan(EXERCISE_IDS), "Plan workout")
             menu.run()
             if not menu.started:
                 return
+            plan = menu.plan
         else:
             # the default workout starts right away, as in the flowchart
             try:

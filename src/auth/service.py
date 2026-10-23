@@ -1,3 +1,6 @@
+from collections.abc import Iterable
+
+from .accounts import Account, load_accounts
 from .models import AuthCode, AuthResult, User
 from .repository import StoredUser, UserRepository, UsernameTakenError
 from .passwords import hash_password, verify_password
@@ -5,25 +8,26 @@ from .validation import is_valid_password, is_valid_username
 
 MAX_FAILED_ATTEMPTS = 3
 
-# Hardcoded demo admin so someone can always unlock accounts; change before real use
-DEFAULT_ADMIN_USERNAME = "admin"
-DEFAULT_ADMIN_PASSWORD = "Admin#Pass13"
-
 class AuthService:
     """Registration, login, account locking and admin actions. This is the class a front end uses.
 
-    Create it once at startup: ``AuthService(UserRepository())``. It seeds the default
-    admin account if it does not exist yet.
+    Create it once at startup: ``AuthService(UserRepository())``. It creates the hardcoded
+    accounts from data/accounts.json that don't exist yet; existing ones are left as they are.
     """
 
-    def __init__(self, repository: UserRepository):
+    def __init__(self, repository: UserRepository, accounts: Iterable[Account] | None = None):
         """
         Args:
             repository: Where accounts are stored.
+            accounts: Accounts to create if missing. Defaults to the accounts file.
+
+        Raises:
+            InvalidAccountsError: If the accounts file is missing or not valid.
         """
         self._repo = repository
-        if self._repo.get(DEFAULT_ADMIN_USERNAME) is None:
-            self._add_user(DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD, is_admin=True)
+        for account in load_accounts() if accounts is None else accounts:
+            if self._repo.get(account.username) is None:
+                self._add_user(account.username, account.password, account.is_admin)
 
     def register(self, username: str, password: str) -> AuthResult:
         """Create a regular (non-admin) account.

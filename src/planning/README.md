@@ -1,18 +1,19 @@
 # Planning
 
-Builds the plan for a workout session: which exercises, how many reps, and rests in between. Weight isn't planned: it's detected during the session, before each set. The plan is handed to the session as workout plan JSON. Plans are kept in memory, not saved. No dependencies beyond Python 3.10+.
+Builds the plan for a workout session: which exercises, how many reps, and rests in between. Weight isn't planned: it's detected during the session, before each set. The plan is handed to the session as workout plan JSON. Plans are saved and loaded as JSON files the user picks (a file dialog in the GUI), never in the database. No dependencies beyond Python 3.10+.
 
 ## For the front end
 
 **Import from `planning` itself, not its files.** It has no printing or input.
 
 ```python
-from planning import InvalidPlanError, WorkoutPlan, load_default_plan
+from planning import InvalidPlanError, WorkoutPlan, load_default_plan, load_plan_file, save_plan_file
 
 library = exercise_library.keys()          # ids the user may pick, e.g. "pushup"
 
 plan = WorkoutPlan(library)                # "Plan workout? Yes": start empty
-plan = load_default_plan(library)          # "Plan workout? No": the hardcoded default
+plan = load_default_plan(library)          # "Plan workout? No": the hardcoded default, start it right away
+plan = load_plan_file(path, library)       # "Load" button: path from a file dialog
 
 try:
     plan.add_exercise("pushup", 10)
@@ -21,7 +22,8 @@ try:
 except InvalidPlanError as e:
     show_error(str(e))                     # display-ready text
 
-start_session(plan.to_json())
+save_plan_file(plan, path)                 # "Save" button: path from a file dialog
+session = WorkoutSession(plan)             # start the workout (see session)
 ```
 
 ### `WorkoutPlan`
@@ -43,7 +45,7 @@ Every change is checked as it's made, so a plan is never in an invalid state. In
 
 Anything invalid raises `InvalidPlanError`, and the plan is left unchanged: an exercise not in the library, `reps` or `duration` below 1 or not whole, or an index out of range.
 
-Also exported: `load_default_plan(exercise_ids)`, `load_plan_file(path, exercise_ids)`, `DEFAULT_PLAN_PATH`.
+Also exported: `save_plan_file(plan, path)`, `load_plan_file(path, exercise_ids)`, `load_default_plan(exercise_ids)`, `DEFAULT_PLAN_PATH`.
 
 ### Data types
 

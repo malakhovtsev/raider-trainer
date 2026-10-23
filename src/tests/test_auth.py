@@ -1,7 +1,14 @@
+import json
+import os
+import tempfile
 import unittest
 
-from auth import AuthCode, AuthService, User, UserRepository, is_valid_password, is_valid_username
-from auth.service import DEFAULT_ADMIN_PASSWORD, DEFAULT_ADMIN_USERNAME
+from auth import (
+    Account, AuthCode, AuthService, InvalidAccountsError, User, UserRepository, is_valid_password,
+    is_valid_username, load_accounts,
+)
+
+ADMIN = next(a for a in load_accounts() if a.is_admin)
 
 class TestIsValidUsername(unittest.TestCase):
     def test_exactly_eight_lowercase_is_valid(self):
@@ -106,7 +113,7 @@ class TestAccounts(unittest.TestCase):
         self.auth.lock_user("abcdefgh")
         users = {u.username: u for u in self.auth.list_users()}
         self.assertTrue(users["abcdefgh"].locked)
-        self.assertNotIn(DEFAULT_ADMIN_USERNAME, users)
+        self.assertNotIn(ADMIN.username, users)
 
     def test_reset_password_replaces_old_and_unlocks(self):
         self.auth.register("abcdefgh", self.PW)
@@ -122,25 +129,51 @@ class TestAccounts(unittest.TestCase):
         self.assertEqual(self.auth.reset_password("abcdefgh", "weak").code, AuthCode.INVALID_PASSWORD)
         self.assertTrue(self.auth.login("abcdefgh", self.PW).ok)
         self.assertEqual(self.auth.reset_password("nobodyxx", self.PW).code, AuthCode.NO_SUCH_USER)
-        self.assertEqual(self.auth.reset_password(DEFAULT_ADMIN_USERNAME, self.PW).code,
+        self.assertEqual(self.auth.reset_password(ADMIN.username, self.PW).code,
                          AuthCode.NO_SUCH_USER)
-        self.assertTrue(self.auth.login(DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD).ok)
+        self.assertTrue(self.auth.login(ADMIN.username, ADMIN.password).ok)
 
     def test_lock_user_unknown_or_admin_returns_false(self):
         self.assertFalse(self.auth.lock_user("nobodyxx"))
-        self.assertFalse(self.auth.lock_user(DEFAULT_ADMIN_USERNAME))
+        self.assertFalse(self.auth.lock_user(ADMIN.username))
 
     def test_admin_never_locked(self):
         for _ in range(5):
-            self.auth.login(DEFAULT_ADMIN_USERNAME, "wrong")
-        result = self.auth.login(DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD)
+            self.auth.login(ADMIN.username, "wrong")
+        result = self.auth.login(ADMIN.username, ADMIN.password)
         self.assertTrue(result.user.is_admin)
 
 
     def test_services_do_not_share_state(self):
         other = AuthService(UserRepository(":memory:"))
         self.auth.register("abcdefgh", self.PW)
-        self.assertEqual(other.list_users(), [])
+        self.assertNotIn("abcdefgh", [u.username for u in other.list_users()])
+
+    def test_hardcoded_accounts_can_log_in(self):
+        for account in load_accounts():
+            result = self.auth.login(account.username, account.password)
+            self.assertTrue(result.ok, account.username)
+            self.assertEqual(result.user.is_admin, account.is_admin)
+
+    def test_existing_accounts_are_not_overwritten_on_restart(self):
+        repo = UserRepository(":memory:")
+        user = next(a for a in load_accounts() if not a.is_admin)
+        AuthService(repo).reset_password(user.username, self.PW)
+        restarted = AuthService(repo)
+        self.assertTrue(restarted.login(user.username, self.PW).ok)
+
+    def test_custom_accounts(self):
+        auth = AuthService(UserRepository(":memory:"), [Account("zzzzzzzz", self.PW)])
+        self.assertEqual([u.username for u in auth.list_users()], ["zzzzzzzz"])
+
+    def test_invalid_accounts_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "accounts.json")
+            for bad in ([{"username": "short", "password": self.PW}], [{"username": "abcdefgh"}], {}):
+                with open(path, "w") as f:
+                    json.dump(bad, f)
+                with self.subTest(bad), self.assertRaises(InvalidAccountsError):
+                    load_accounts(path)
 
 if __name__ == "__main__":
     unittest.main()

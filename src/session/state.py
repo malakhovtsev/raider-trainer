@@ -6,7 +6,7 @@ class SessionState(Enum):
     WAITING_FOR_WEIGHT = "waiting_for_weight"
     """Before a set: call set_weight() with the typed-in or OCR-read weight (or None)."""
     IN_SET = "in_set"
-    """During a set: call record_rep() for every rep the detector sees."""
+    """During a set: call record_rep() for every rep the detector sees, end_set() when the user moves on."""
     RESTING = "resting"
     """During a rest: show rest_seconds_left, call end_rest() when it reaches 0 or the user skips."""
     FINISHED = "finished"

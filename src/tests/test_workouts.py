@@ -20,7 +20,7 @@ class TestParseReport(unittest.TestCase):
         self.assertEqual(entries, (
             ExerciseResult("biceps_curl", 10, 2, 15),
             RestPeriod(30),
-            ExerciseResult("db_press", 6, 2),
+            ExerciseResult("pushup", 6, 2),
         ))
 
     def test_weight_is_optional(self):
