@@ -1,0 +1,6 @@
+[
+    {"username": "admin", "password": "Admin#Pass13", "admin": true},
+    {"username": "studenta", "password": "Student#A001"},
+    {"username": "studentb", "password": "Student#B002"},
+    {"username": "studentc", "password": "Student#C003"}
+]
