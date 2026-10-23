@@ -9,7 +9,7 @@ Accounts, login, lockout and admin actions for Raider Tracker. Accounts are stor
 ```python
 from auth import AuthService, UserRepository
 
-auth = AuthService(UserRepository())   # once at startup; creates the database and the default admin
+auth = AuthService(UserRepository())   # once at startup; creates the database and the hardcoded accounts
 
 result = auth.login(username, password)
 if result.ok:
@@ -61,11 +61,7 @@ Hover any of these names in your editor for full docs; they all have docstrings.
 - **Admin actions are not permission-checked.** `list_users`, `lock_user`, `unlock_user` and `reset_password` don't verify who is calling. Only show them to a user whose login returned `is_admin=True`.
 - **Hashing is slow on purpose** (about 0.1s per `login`/`register`). On the Qt GUI thread this briefly freezes the window; use a worker thread if that matters. Create the `AuthService` on the thread that uses it, since the SQLite connection is bound to its thread.
 - **Database location.** By default the file is `data/raider.db` at the repo root (git-ignored), shared with [workouts](../workouts/README.md); the path is set in `src/database.py`. Pass a path to choose another: `UserRepository("path/to/raider.db")`. A bundled `.exe` should pass a path in a per-user folder (for example under `%APPDATA%`), otherwise the file may be lost on exit. `UserRepository(":memory:")` gives a throwaway database for tests.
-- **Default admin.** The first run creates the admin below. It's hardcoded in `service.py` (`DEFAULT_ADMIN_USERNAME`, `DEFAULT_ADMIN_PASSWORD`); change it before real use. Admins can't be created from the UI.
-
-| Username | Password |
-|---|---|
-| `admin` | `Admin#Pass13` |
+- **Hardcoded accounts.** The admin and 3 user accounts are listed in [data/accounts.json](../../data/accounts.json) (`"admin": true` marks the admin). `AuthService` creates any that don't exist yet and leaves existing ones alone, so a password reset by the admin sticks. Admins can't be created from the UI.
 
 ## Rules
 

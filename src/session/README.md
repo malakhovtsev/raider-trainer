@@ -7,7 +7,7 @@ Runs a workout: takes a [workout plan](../planning/README.md), goes through it s
 **Import from `session` itself, not its files.** It has no printing or input, and **it never waits**: every method updates the session and returns immediately. You feed it events (a typed weight, a rep the camera saw, a button press), so it fits a Qt timer or button callback without threads or async. Call it from one thread; for Qt, the main thread.
 
 ```python
-from session import SessionState, WorkoutSession
+from session import Difficulty, SessionState, WorkoutSession, workout_advice
 
 session = WorkoutSession(plan)              # a planning.WorkoutPlan with at least one exercise
 
@@ -18,10 +18,13 @@ if session.state == SessionState.WAITING_FOR_WEIGHT:
 elif session.state == SessionState.IN_SET:
     ...                                      # show session.current.name, session.reps_left
     session.record_rep(full_range=True)      # from OpenCV, once per rep
+    session.end_set()                        # "Next set" button: the user decides
 elif session.state == SessionState.RESTING:
-    ...                                      # show session.rest_seconds_left
-    session.end_rest()                       # when it hits 0, or the user skips
+    ...                                      # rest timer: show session.rest_seconds_left
+    session.end_rest()                       # the user starts the next set
 elif session.state == SessionState.FINISHED:
+    ...                                      # feedback screen: "Was the workout easy or hard?"
+    show(workout_advice(Difficulty.EASY))    # or Difficulty.HARD
     report = session.report()                # performance report JSON
     if user:                                 # guests can't save
         workouts.save_workout(user.username, report)
@@ -32,9 +35,9 @@ elif session.state == SessionState.FINISHED:
 ### The flow
 
 1. **Waiting for weight** before each exercise. `set_weight(w)` starts the set. Calling `end_set()` here skips the exercise: all its planned reps count as failed.
-2. **In set.** Each `record_rep(full_range=True)` counts down `reps_left`. A partial rep (`full_range=False`) is recorded as failed and doesn't count down. The set ends by itself after the last full-range rep; `end_set()` ends it early; the planned reps not done count as failed (3 of 12 done: 3 complete, 9 failed).
-3. **Resting** for each rest period. `rest_seconds_left` counts down by itself; call `end_rest()` to move on.
-4. **Finished** after the last item. `report()` gives the performance report, and `results` the same as objects (`ExerciseResult.performance` is the percentage).
+2. **In set.** Each `record_rep(full_range=True)` counts down `reps_left`. A partial rep (`full_range=False`) is recorded as failed and doesn't count down. The set never ends by itself: reps past the plan still count, and the user moves on with `end_set()`. Planned reps not done count as failed (3 of 12 done: 3 complete, 9 failed).
+3. **Resting** for each rest period. `rest_seconds_left` counts down for the rest timer; call `end_rest()` when the user is ready.
+4. **Finished** after the last item. `report()` gives the performance report, and `results` the same as objects (`ExerciseResult.performance` is the percentage). Then ask "Was the workout easy or hard?" and show `workout_advice(Difficulty.EASY)` or `workout_advice(Difficulty.HARD)`.
 
 Calling a method in the wrong state, e.g. `record_rep()` while resting, raises `SessionStateError` with display-ready text, and changes nothing.
 
@@ -65,6 +68,6 @@ class WeightReader:
     def read_weight(self, frame) -> float | None: ...
 ```
 
-During a set, the GUI's camera timer calls `feed_frame(session, detector, frame)` for each frame; it records the reps and stops at the end of the set. Before a set, `session.set_weight(reader.read_weight(frame))`.
+During a set, the GUI's camera timer calls `feed_frame(session, detector, frame)` for each frame; it records the reps. Before a set, `session.set_weight(reader.read_weight(frame))`.
 
 Until the real ones exist, `DummyRepDetector` (one rep per frame, full 80% of the time) and `DummyWeightReader` (a random weight) follow the same interfaces, so swapping in Tuttle's classes is a one-line change. Both take `rng=random.Random(seed)` for repeatable results.

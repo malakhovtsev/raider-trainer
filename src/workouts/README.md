@@ -49,7 +49,7 @@ A list of exercises and rest periods, in the order they were done. A hardcoded o
 [
     {"name": "biceps_curl", "reps_complete": 10, "reps_failed": 2, "weight": 15},
     {"name": "rest_period", "duration": 30},
-    {"name": "db_press", "reps_complete": 6, "reps_failed": 2}
+    {"name": "pushup", "reps_complete": 6, "reps_failed": 2}
 ]
 ```
 
