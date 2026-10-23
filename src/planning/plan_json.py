@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from formats import DATA_DIR, REST_PERIOD_NAME, check_keys, entry_name, read_json_file
+from formats import DATA_DIR, REST_PERIOD_NAME, check_keys, entry_name, read_json_file, write_json_file
 from .models import InvalidPlanError, PlanEntry, PlannedExercise, PlannedRest
 
 # hardcoded plan, used when the user doesn't plan their own
@@ -36,6 +36,14 @@ def read_plan_file(path: str | Path) -> list:
         InvalidPlanError: If the file can't be read or is not valid JSON.
     """
     return read_json_file(path, InvalidPlanError)
+
+def write_plan_file(path: str | Path, entries: tuple[PlanEntry, ...]) -> None:
+    """Write entries to a workout plan JSON file.
+
+    Raises:
+        InvalidPlanError: If the file can't be written.
+    """
+    write_json_file(path, plan_to_json(entries), InvalidPlanError)
 
 def _parse_entry(index: int, item) -> PlanEntry:
     name, where = entry_name("Item", index, item, InvalidPlanError)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from planning import (
     DEFAULT_PLAN_PATH, InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan,
-    load_default_plan, load_plan_file,
+    load_default_plan, load_plan_file, save_plan_file,
 )
 
 LIBRARY = ("pushup", "biceps_curl", "db_press")
@@ -92,6 +92,19 @@ class TestPlanJson(unittest.TestCase):
                     [{"name": "squat", "reps": 10}]):
             with self.subTest(bad), self.assertRaises(InvalidPlanError):
                 WorkoutPlan.from_json(bad, LIBRARY)
+
+    def test_save_and_load_round_trip(self):
+        plan = WorkoutPlan(LIBRARY)
+        plan.add_exercise("pushup", 10)
+        plan.add_rest(30)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "my_plan.json"
+            save_plan_file(plan, path)
+            self.assertEqual(load_plan_file(path, LIBRARY).entries, plan.entries)
+
+    def test_save_to_bad_path_is_rejected(self):
+        with self.assertRaises(InvalidPlanError):
+            save_plan_file(WorkoutPlan(LIBRARY), Path("/no/such/folder/plan.json"))
 
     def test_unreadable_or_non_json_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

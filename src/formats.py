@@ -15,6 +15,15 @@ def read_json_file(path: str | Path, error: type[Exception]):
     except json.JSONDecodeError as e:
         raise error(f"{path} is not valid JSON: {e.msg} (line {e.lineno}).") from e
 
+def write_json_file(path: str | Path, data, error: type[Exception]) -> None:
+    """Write data as indented JSON, raising `error` with display-ready text if that fails."""
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4)
+            f.write("\n")
+    except OSError as e:
+        raise error(f"Can't write {path}: {e.strerror}.") from e
+
 def entry_name(label: str, index: int, item, error: type[Exception]) -> tuple[str, str]:
     """Check one list item is an object with a "name"; return the name and a "where" label for messages."""
     where = f"{label} {index}"

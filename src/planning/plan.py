@@ -3,7 +3,7 @@ from pathlib import Path
 
 from formats import is_whole_number
 from .models import InvalidPlanError, PlanEntry, PlannedExercise, PlannedRest
-from .plan_json import DEFAULT_PLAN_PATH, parse_plan, plan_to_json, read_plan_file
+from .plan_json import DEFAULT_PLAN_PATH, parse_plan, plan_to_json, read_plan_file, write_plan_file
 
 class WorkoutPlan:
     """A workout plan being built: exercises and rest periods, in order. This is the class a front end uses.
@@ -122,6 +122,16 @@ def load_plan_file(path: str | Path, exercise_ids: Iterable[str]) -> WorkoutPlan
         InvalidPlanError: If the file can't be read, isn't JSON, or is not a valid plan.
     """
     return WorkoutPlan.from_json(read_plan_file(path), exercise_ids)
+
+def save_plan_file(plan: WorkoutPlan, path: str | Path) -> None:
+    """Save a plan as a workout plan JSON file, e.g. where the user picked in a file dialog.
+
+    Plans are only saved as files, never in the database.
+
+    Raises:
+        InvalidPlanError: If the file can't be written.
+    """
+    write_plan_file(path, plan.entries)
 
 def load_default_plan(exercise_ids: Iterable[str]) -> WorkoutPlan:
     """The hardcoded default workout, for when the user doesn't plan their own.
