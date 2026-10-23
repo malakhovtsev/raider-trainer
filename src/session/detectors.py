@@ -2,7 +2,6 @@ import random
 from typing import Any, Protocol
 
 from .session import WorkoutSession
-from .state import SessionState
 
 Frame = Any
 """A camera frame (an OpenCV image). The dummies ignore it, so the terminal passes None."""
@@ -25,9 +24,6 @@ class WeightReader(Protocol):
 def feed_frame(session: WorkoutSession, detector: RepDetector, frame: Frame) -> None:
     """Pass one frame to the detector and record the reps it saw. Call it for every camera frame during a set."""
     for full_range in detector.process(frame):
-        # the set may end on a rep from this frame; ignore any reps after that
-        if session.state != SessionState.IN_SET:
-            return
         session.record_rep(full_range)
 
 class DummyRepDetector:

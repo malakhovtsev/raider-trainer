@@ -1,10 +1,11 @@
 from auth import User
 from planning import WorkoutPlan
 from session import (
-    DummyRepDetector, DummyWeightReader, SessionState, SessionStateError, WorkoutSession,
+    Difficulty, DummyRepDetector, DummyWeightReader, SessionState, SessionStateError,
+    WorkoutSession, workout_advice,
 )
 from workouts import WorkoutService
-from .console import ask_yes_no
+from .console import ask_yes_no, wait_for_enter_with_timer
 from .formatting import format_result
 
 class SessionRunner:
@@ -38,7 +39,8 @@ class SessionRunner:
             elif session.state == SessionState.IN_SET:
                 self._do_rep(session)
             else:
-                input(f"\nRest {session.current.duration}s. Press Enter when you're ready (or to skip). ")
+                print()
+                wait_for_enter_with_timer(lambda: session.rest_seconds_left, "Rest")
                 session.end_rest()
         self._finish(session)
 
@@ -60,32 +62,43 @@ class SessionRunner:
         session.set_weight(weight)
 
     def _do_rep(self, session: WorkoutSession) -> None:
-        if self._simulate:
+        if self._simulate and session.reps_left > 0:
             # no camera in the terminal, so the dummy detector gets no frame
             reps = self._rep_detector.process(None)
+        elif self._simulate:
+            # the user, not the session, decides when the set is over
+            input("Planned reps done. Press Enter for the next set. ")
+            session.end_set()
+            return
         else:
-            choice = input("Rep (f = full, p = partial, e = end set): ").strip().lower()
-            if choice.startswith("e"):
+            choice = input("Rep (f = full, p = partial, n = next set): ").strip().lower()
+            if choice.startswith("n"):
                 session.end_set()
                 return
             if choice not in ("f", "p"):
                 print("Invalid choice.")
                 return
             reps = [choice == "f"]
-        # same as feed_frame(), but printing each rep
         for full in reps:
-            if session.state != SessionState.IN_SET:
-                return
             session.record_rep(full)
-            left = f", {session.reps_left} left" if session.state == SessionState.IN_SET else ", set done"
-            print(f"  {'full' if full else 'partial'} rep{left}")
+            left = f"{session.reps_left} left" if session.reps_left else "planned reps done"
+            print(f"  {'full' if full else 'partial'} rep, {left}")
 
     def _finish(self, session: WorkoutSession) -> None:
         print("\nYour workout is finished.")
         for result in session.results:
             print(f"    {format_result(result)}")
+        print(workout_advice(self._ask_difficulty()))
         if self._user is None:
             print("Log in to save your workouts.")
         elif ask_yes_no("Do you want to save the workout?"):
             workout = self._workouts.save_workout(self._user.username, session.report())
             print(f"Saved workout #{workout.id}.")
+
+    @staticmethod
+    def _ask_difficulty() -> Difficulty:
+        while True:
+            choice = input("Was the workout easy or hard? (e/h): ").strip().lower()
+            if choice in ("e", "h"):
+                return Difficulty.EASY if choice == "e" else Difficulty.HARD
+            print("Invalid choice.")

@@ -89,9 +89,9 @@ class WorkoutSession:
 
     @property
     def reps_left(self) -> int:
-        """Full-range reps still needed to finish the current set; 0 when not in a set."""
+        """Full-range reps still planned for the current set, never below 0; 0 when not in a set."""
         if isinstance(self.current, PlannedExercise):
-            return self.current.reps - self._reps_complete
+            return max(0, self.current.reps - self._reps_complete)
         return 0
 
     @property
@@ -125,7 +125,8 @@ class WorkoutSession:
         """Count one rep of the current set, as judged by the rep detector.
 
         A full-range rep counts toward the set's reps; a partial one is recorded as failed.
-        The set ends by itself after the last full-range rep.
+        The set never ends by itself: reps past the planned number still count, and the user
+        moves on with end_set().
 
         Raises:
             SessionStateError: If not in a set.
@@ -135,11 +136,9 @@ class WorkoutSession:
             self._reps_complete += 1
         else:
             self._reps_failed += 1
-        if self.reps_left == 0:
-            self._finish_set()
 
     def end_set(self) -> None:
-        """End the current set early (e.g. the user gives up or skips the exercise).
+        """End the current set: the user chose to go on ("Next set"), or skips the exercise.
 
         The planned reps that weren't done count as failed, so performance reflects them:
         3 of 12 reps done gives 3 complete, 9 failed. Before the weight is set, this skips
