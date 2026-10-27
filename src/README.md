@@ -18,4 +18,4 @@ Each folder is one part of the app. Import a package itself (`from auth import A
 
 How they connect: a **plan** (planning) is run by a **session**, which produces a **performance report**, which **workouts** saves for the logged-in user (**auth**).
 
-Run the terminal app with `cd src && python3 -m terminal.cli`.
+Run the terminal app with `cd src && ../.venv/bin/python -m terminal.cli` (see [terminal](terminal/README.md)).

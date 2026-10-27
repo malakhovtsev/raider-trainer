@@ -58,7 +58,7 @@ Calling a method in the wrong state, e.g. `record_rep()` while resting, raises `
 
 ## Plugging in OCR and OpenCV
 
-Tuttle's code implements two small interfaces from `session`. The app gives them camera frames:
+Rep counting and weight reading plug in through two small interfaces from `session`; `webcam.PoseRepDetector` and `webcam.OcrWeightReader` implement them. The app gives them camera frames:
 
 ```python
 class RepDetector:                                  # one per set
@@ -69,5 +69,3 @@ class WeightReader:
 ```
 
 During a set, the GUI's camera timer calls `feed_frame(session, detector, frame)` for each frame; it records the reps. Before a set, `session.set_weight(reader.read_weight(frame))`.
-
-Until the real ones exist, `DummyRepDetector` (one rep per frame, full 80% of the time) and `DummyWeightReader` (a random weight) follow the same interfaces, so swapping in Tuttle's classes is a one-line change. Both take `rng=random.Random(seed)` for repeatable results.
