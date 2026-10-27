@@ -36,6 +36,7 @@ Every change is checked as it's made, so a plan is never in an invalid state. In
 | `entries` | `tuple` of `PlannedExercise` / `PlannedRest`, in order |
 | `add_exercise(name, reps)` | Adds to the end; returns the `PlannedExercise` |
 | `add_rest(duration)` | Adds a rest of `duration` seconds to the end; returns the `PlannedRest` |
+| `can_add_exercise`, `can_add_rest` | Which one may come next, e.g. to show only the matching button |
 | `remove(index)` | Removes one entry |
 | `move(index, new_index)` | Moves one entry so it ends up at `new_index` |
 | `clear()` | Removes every entry |
@@ -65,7 +66,8 @@ A list of exercises and rest periods, in order. It mirrors the [performance repo
 ```
 
 - `name` is an exercise id from the exercise library. `"rest_period"` is special and takes only `duration` (seconds).
-- Exercises take `reps` (whole number, 1 or more), and nothing else. It's the target number of **full-range** reps: the set ends after that many.
+- Exercises take `reps` (whole number, 1 or more), and nothing else. It's the planned number of **full-range** reps; the user decides when the set ends.
+- Exercises and rests alternate, starting and ending with an exercise: exercise, rest, exercise, … Adding enforces this; **Start** (`check_ready`) catches orders broken by removing or moving items.
 - Unknown fields are rejected, including `weight`: it's detected during the session and appears in the performance report instead.
 
 ### From plan to performance report

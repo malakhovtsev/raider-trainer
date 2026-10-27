@@ -30,14 +30,15 @@ The app starts on the **homescreen** as a guest, like the flowchart. The homescr
 - Logging in as the admin (accounts are in `data/accounts.json`) opens the **admin panel**: **List users**, **Lock user**, **Unlock user**, **Reset password** (also unlocks), **Log out** (back to the homescreen as a guest).
 - For everyone, guests included:
   - **Begin new workout**: asks "Plan your own workout?". **n** starts the default workout (`data/workout_plan.json`) right away; **y** opens the **planning menu**:
-    - **Show plan**, **Add exercise**, **Add rest**, **Remove item**, **Move item**: edit the plan. Items are numbered from 1.
+    - **Show plan**, **Add exercise** / **Add rest** (option 2 offers whichever comes next, as they alternate), **Remove item**, **Move item**: edit the plan. Items are numbered from 1.
     - **Load plan from file**, **Save plan to file**: plans are JSON files; type a path.
     - **Start workout**: checks the plan and starts the **workout session** (below).
     - **Cancel**: back to the homescreen.
   - **Workout session**, following the flowchart:
-    - First it asks where reps come from: **w** webcam (a camera window with pose tracking counts your reps; press **n** in that window for the next set), **s** simulated by the dummy detector, or **t** typed.
-    - Before each set: **Enter weight manually?** **y** to type it, **n** to read it, **s** to skip the exercise. In webcam mode, **n** shows the camera: hold the weight's number up, press space, and confirm the number it read (or press **t** to type it). In the other modes, **n** uses the dummy OCR.
-    - During a set: type **f** (full rep), **p** (partial rep) or **n** (next set), or watch the simulated reps. Only full reps count down, and the set ends only when you choose.
+    - First it asks where reps come from: **w** webcam (a camera window with pose tracking counts your reps), **s** simulated by the dummy detector, or **t** typed.
+    - Before each exercise: a picture showing how to do it (in webcam mode in the camera window, space to continue; otherwise its file path).
+    - Before each set: **Enter weight manually?** **y** to type it, **n** to read it, **s** to skip the exercise. In webcam mode, **n** shows the camera: hold the weight's number up and it's read automatically (green boxes show the numbers it sees), then confirm it (or press **t** in the window to type it). In the other modes, **n** uses the dummy OCR.
+    - During a set: in webcam mode, get in position and press space to start (a 3-second countdown), do your reps, and press **n** in the window for the next set. Otherwise type **f** (full rep), **p** (partial rep) or **n** (next set), or watch the simulated reps. Only full reps count down, and the set ends only when you choose.
     - Rests: a live countdown; press Enter when you're ready for the next set.
     - At the end: a summary with performance per exercise, **Was the workout easy or hard?** with advice for your next plan, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
   - **View saved workouts** (logged-in users only; guests have no storage) shows your saved workouts, newest first, with their `#` id, and offers:
