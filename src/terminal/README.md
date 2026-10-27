@@ -31,6 +31,7 @@ The app starts on the **homescreen** as a guest, like the flowchart. The homescr
     - **Cancel**: back to the homescreen.
   - **Workout session**, following the flowchart:
     - It opens the webcam; if it can't, you're back on the homescreen.
+    - Wrong camera? Press **c** in the camera window for the next one. It's remembered until the app closes.
     - Before each exercise: a picture showing how to do it, in the camera window (space to continue).
     - Before each set: **Enter weight manually?** **y** to type it, **n** to read it, **s** to skip the exercise. **n** shows the camera: hold the weight's number up and it's read automatically (green boxes show the numbers it sees), then confirm it (or press **t** in the window to type it).
     - During a set: get in position and press space to start (a 3-second countdown), do your reps while pose tracking counts them, and press **n** in the window for the next set. Only full reps count, and the set ends only when you choose.
