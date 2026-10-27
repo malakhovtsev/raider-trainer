@@ -107,13 +107,9 @@ class _BackgroundOcr:
             if frame is None:
                 time.sleep(0.01)
                 continue
-            if hasattr(self._reader, "read_text"):
-                self.readings = self._reader.read_text(frame)
-                weights = [r for r in self.readings if r.weight is not None]
-                weight = max(weights, key=lambda r: r.confidence).weight if weights else None
-            else:
-                # a reader without boxes, e.g. the dummy when EasyOCR isn't installed
-                weight = self._reader.read_weight(frame)
+            self.readings = self._reader.read_text(frame)
+            weights = [r for r in self.readings if r.weight is not None]
+            weight = max(weights, key=lambda r: r.confidence).weight if weights else None
             self._weights = (self._weights + [weight])[-2:]
 
 def _draw_readings(image, readings) -> None:
