@@ -7,6 +7,7 @@ from session import (
 from workouts import WorkoutService
 from .console import ask_yes_no, wait_for_enter_with_timer
 from .formatting import format_result
+from .tutorials import tutorial_image
 
 class SessionRunner:
     """Runs workout sessions in the terminal, following the flowchart's session loop.
@@ -49,10 +50,14 @@ class SessionRunner:
             return "typed"
         print("Opening the webcam...")
         self._camera = Webcam()
-        if not self._camera.opened:
-            print("Can't open the webcam (check the camera permission); typing reps instead.")
-            self._camera = None
-            return "typed"
+        while not self._camera.opened:
+            # the first time, the system asks for camera permission and this attempt fails
+            choice = input("Can't open the webcam. If you were just asked for camera permission, allow it "
+                           "and press Enter to try again (t = type reps instead): ").strip().lower()
+            if choice.startswith("t"):
+                self._camera = None
+                return "typed"
+            self._camera = Webcam()
         self._load_ocr()
         return "webcam"
 
@@ -71,6 +76,7 @@ class SessionRunner:
             if session.state == SessionState.WAITING_FOR_WEIGHT:
                 print(f"\nSet {session.set_number} of {session.set_count}: "
                       f"{session.current.name}, {session.current.reps} reps")
+                self._show_tutorial(session.current.name)
                 self._get_weight(session)
             elif session.state == SessionState.IN_SET:
                 self._do_rep(session)
@@ -79,6 +85,14 @@ class SessionRunner:
                 wait_for_enter_with_timer(lambda: session.rest_seconds_left, "Rest")
                 session.end_rest()
         self._finish(session)
+
+    def _show_tutorial(self, exercise_id: str) -> None:
+        if self._mode == "webcam":
+            from .webcam_set import show_tutorial
+            print("Showing how to do it; press space in the window to continue.")
+            show_tutorial(exercise_id)
+        elif (path := tutorial_image(exercise_id)) is not None:
+            print(f"How to do it: {path}")
 
     def _get_weight(self, session: WorkoutSession) -> None:
         choice = input("Enter weight manually? (y/n, s = skip exercise): ").strip().lower()
@@ -102,21 +116,18 @@ class SessionRunner:
             print("Weight must be a number, 0 or more.")
 
     def _read_weight_from_camera(self, session: WorkoutSession) -> None:
-        from .webcam_set import grab_weight_frame
+        from .webcam_set import scan_weight
+        rejected = set()
         while True:
-            frame = grab_weight_frame(self._camera)
-            if frame is None:
+            weight = scan_weight(self._camera, self._weight_reader, rejected)
+            if weight is None:
                 self._type_weight(session)
                 return
-            print("Reading the number...")
-            weight = self._weight_reader.read_weight(frame)
-            if weight is None:
-                print("Couldn't find a number. Try again: hold it closer, facing the camera, in good light.")
-            elif ask_yes_no(f"Read weight: {weight:g}. Is that correct?"):
+            if ask_yes_no(f"Read weight: {weight:g}. Is that correct?"):
                 session.set_weight(weight)
                 return
-            else:
-                print("Let's try again.")
+            rejected.add(weight)
+            print("OK, show it again.")
 
     def _do_rep(self, session: WorkoutSession) -> None:
         if self._mode == "webcam":

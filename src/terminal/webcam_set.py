@@ -1,9 +1,15 @@
+import threading
+import time
+
 import cv2
+import numpy as np
 
 from session import SessionState, WorkoutSession
 from webcam import PoseRepDetector
+from .tutorials import tutorial_image
 
 WINDOW = "RaiderTrainer"
+COUNTDOWN_SECONDS = 3
 
 class Webcam:
     """The camera, opened once per workout."""
@@ -25,32 +31,110 @@ class Webcam:
         cv2.destroyAllWindows()
         cv2.waitKey(1)  # lets the window actually close on macOS
 
-def grab_weight_frame(camera: Webcam):
-    """Show the camera until the user presses space (returns that frame) or t (returns None, to type)."""
-    print("Hold the weight's number up to the camera and press space in the camera window "
-          "(t to type it instead).")
+def show_tutorial(exercise_id: str) -> None:
+    """Show the exercise's tutorial picture until the user presses space."""
+    path = tutorial_image(exercise_id)
+    image = cv2.imread(str(path)) if path else None
+    if image is None:
+        return
+    _draw_text(image, f"How to do it: {exercise_id}   space = continue", dark=True)
+    cv2.imshow(WINDOW, image)
+    while cv2.waitKey(50) & 0xFF != ord(" "):
+        pass
+    _close_window()
+
+def scan_weight(camera: Webcam, reader, rejected: set) -> float | None:
+    """Look for a weight number in the camera until one is read twice in a row.
+
+    The camera keeps running smoothly while a background thread reads text from the latest
+    frame; boxes are drawn around what it finds. Numbers in `rejected` are skipped.
+    Returns None if the user presses t to type the weight instead.
+    """
+    print("Hold the weight's number up to the camera (t in the camera window to type it instead).")
+    ocr = _BackgroundOcr(reader)
     try:
         while True:
             frame = camera.read()
             if frame is None:
                 print("Can't read from the webcam.")
                 return None
+            ocr.give(frame)
+            weight = ocr.confirmed_weight(rejected)
+            if weight is not None:
+                return weight
             image = frame.copy()
-            _draw_text(image, "Show the weight's number: space = read it, t = type it")
+            _draw_readings(image, ocr.readings)
+            _draw_text(image, "Show the weight's number   t = type it")
             cv2.imshow(WINDOW, image)
-            key = cv2.waitKey(1) & 0xFF
-            if key == ord(" "):
-                return frame
-            if key == ord("t"):
+            if cv2.waitKey(1) & 0xFF == ord("t"):
                 return None
     finally:
-        cv2.destroyWindow(WINDOW)
-        cv2.waitKey(1)
+        ocr.stop()
+        _close_window()
+
+class _BackgroundOcr:
+    """Reads text from the newest camera frame on its own thread, so the window never freezes."""
+
+    def __init__(self, reader) -> None:
+        self._reader = reader
+        self._frame = None
+        self._lock = threading.Lock()
+        self._stopped = threading.Event()
+        self.readings = []
+        """Text found in the most recent read, for drawing boxes."""
+        self._weights = []  # the weight from each read, newest last
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def give(self, frame) -> None:
+        with self._lock:
+            self._frame = frame
+
+    def confirmed_weight(self, rejected: set) -> float | None:
+        """A weight read in the last two reads in a row, not rejected; None until then."""
+        if len(self._weights) >= 2 and self._weights[-1] == self._weights[-2]:
+            weight = self._weights[-1]
+            if weight is not None and weight not in rejected:
+                return weight
+        return None
+
+    def stop(self) -> None:
+        self._stopped.set()
+
+    def _run(self) -> None:
+        while not self._stopped.is_set():
+            with self._lock:
+                frame, self._frame = self._frame, None
+            if frame is None:
+                time.sleep(0.01)
+                continue
+            if hasattr(self._reader, "read_text"):
+                self.readings = self._reader.read_text(frame)
+                weights = [r for r in self.readings if r.weight is not None]
+                weight = max(weights, key=lambda r: r.confidence).weight if weights else None
+            else:
+                # a reader without boxes, e.g. the dummy when EasyOCR isn't installed
+                weight = self._reader.read_weight(frame)
+            self._weights = (self._weights + [weight])[-2:]
+
+def _draw_readings(image, readings) -> None:
+    # green box and value around numbers, thin gray box around other text
+    for reading in readings:
+        points = np.array(reading.box, dtype=np.int32)
+        if reading.weight is None:
+            cv2.polylines(image, [points], True, (160, 160, 160), 1)
+            continue
+        cv2.polylines(image, [points], True, (0, 220, 0), 3)
+        x, y = points.min(axis=0)
+        cv2.putText(image, f"{reading.weight:g}", (int(x), max(20, int(y) - 10)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 220, 0), 2, cv2.LINE_AA)
 
 def run_webcam_set(session: WorkoutSession, camera: Webcam) -> None:
-    """Show the camera with pose tracking and count reps until the user presses n in the window."""
+    """Get ready, count down, then count reps until the user presses n in the window."""
     detector = PoseRepDetector(session.current.name)
-    print("Do your reps in front of the camera. Press n in the camera window for the next set.")
+    print("Get in position in front of the camera and press space in the camera window to start.")
+    if not _get_ready(session, camera, detector):
+        return
+    print("Go! Press n in the camera window for the next set.")
     while session.state == SessionState.IN_SET:
         frame = camera.read()
         if frame is None:
@@ -62,18 +146,43 @@ def run_webcam_set(session: WorkoutSession, camera: Webcam) -> None:
             print(f"  rep counted, {session.reps_left} left" if session.reps_left
                   else "  rep counted, planned reps done")
         image = detector.annotated_frame
-        _draw_status(image, session)
+        exercise = session.current
+        _draw_text(image, f"{exercise.name}: {session.reps_complete}/{exercise.reps} reps   n = next set")
         cv2.imshow(WINDOW, image)
         if cv2.waitKey(1) & 0xFF == ord("n"):
             session.end_set()
+    _close_window()
+
+def _get_ready(session: WorkoutSession, camera: Webcam, detector: PoseRepDetector) -> bool:
+    """Show the tracked pose until space, then a countdown. Reps seen meanwhile don't count.
+
+    Returns False if the camera stopped (the set is ended then).
+    """
+    countdown_ends = None
+    while countdown_ends is None or time.monotonic() < countdown_ends:
+        frame = camera.read()
+        if frame is None:
+            print("Can't read from the webcam; ending the set.")
+            session.end_set()
+            _close_window()
+            return False
+        detector.process(frame)  # keeps tracking so the skeleton shows; these reps are dropped
+        image = detector.annotated_frame
+        if countdown_ends is None:
+            _draw_text(image, "Get in position   space = start")
+        else:
+            _draw_text(image, f"Starting in {int(countdown_ends - time.monotonic()) + 1}...")
+        cv2.imshow(WINDOW, image)
+        if cv2.waitKey(1) & 0xFF == ord(" ") and countdown_ends is None:
+            countdown_ends = time.monotonic() + COUNTDOWN_SECONDS
+    return True
+
+def _close_window() -> None:
     cv2.destroyWindow(WINDOW)
-    cv2.waitKey(1)
+    cv2.waitKey(1)  # lets the window actually close on macOS
 
-def _draw_status(image, session: WorkoutSession) -> None:
-    exercise = session.current
-    _draw_text(image, f"{exercise.name}: {session.reps_complete}/{exercise.reps} reps   n = next set")
-
-def _draw_text(image, text: str) -> None:
-    # white text with a black outline, readable on any background
-    cv2.putText(image, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 5, cv2.LINE_AA)
-    cv2.putText(image, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+def _draw_text(image, text: str, dark: bool = False) -> None:
+    # outlined so it's readable on the camera picture; dark=True for black text on light images
+    fill, outline = ((0, 0, 0), (255, 255, 255)) if dark else ((255, 255, 255), (0, 0, 0))
+    cv2.putText(image, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, outline, 5, cv2.LINE_AA)
+    cv2.putText(image, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, fill, 2, cv2.LINE_AA)
