@@ -18,6 +18,14 @@ class Menu:
     def _on_open(self) -> None:
         """Runs once after the title is shown. Override to show something first."""
 
+    @staticmethod
+    def _print_options(options: dict[str, tuple[str, Callable[[], None]]]) -> None:
+        # one option per line, numbers right-aligned so 10+ still line up
+        width = max(len(key) for key in options)
+        print()
+        for key, (label, _) in options.items():
+            print(f"  {key:>{width}}) {label}")
+
     def run(self) -> None:
         if self.title:
             print(f"\n{self.title}")
@@ -26,7 +34,7 @@ class Menu:
         while self._is_open:
             # rebuilt each time, so options can change (e.g. after logging in)
             options = self._options()
-            print("\n" + "  ".join(f"{key}) {label}" for key, (label, _) in options.items()))
+            self._print_options(options)
             choice = input("> ").strip()
             if choice in options:
                 options[choice][1]()
