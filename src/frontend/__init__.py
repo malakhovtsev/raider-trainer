@@ -1,3 +1,4 @@
 
-STYLESHEETS_PATH = "src/frontend/"
-EXERCISE_LIBRARY_PATH = "data/exercise_info.json"
+STYLESHEETS_PATH = "frontend/"
+EXERCISE_LIBRARY_PATH = "../data/exercise_info.json"
+EXERCISE_ORDER_PATH = "../data/exercise_order.json"

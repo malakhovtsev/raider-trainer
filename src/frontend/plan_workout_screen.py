@@ -21,6 +21,7 @@ class PlanWorkoutScreen(QWidget):
         self.modify_plan = modify_plan #(index, action, exercise)
 
         screen_l = QGridLayout()
+        self.setLayout(screen_l)
 
         rest_button = QPushButton("Rest")
 
@@ -50,6 +51,11 @@ class PlanWorkoutScreen(QWidget):
         time_label = QLabel("0 min")
         reps_label = QLabel("0 reps")
 
+        start_button_frame.setLayout(start_button_frame_l)
+        start_button_frame_l.addWidget(start_button, 1, 0, 2, 1, Qt.AlignmentFlag.AlignCenter)
+        start_button_frame_l.addWidget(time_label, 0, 0, Qt.AlignmentFlag.AlignCenter)
+        start_button_frame_l.addWidget(reps_label, 0, 1, Qt.AlignmentFlag.AlignCenter)
+
         start_button.clicked.connect(start_workout)
 
         plan_adjust_buttons_frame = QFrame()
@@ -67,6 +73,18 @@ class PlanWorkoutScreen(QWidget):
             move_up_button.clicked.connect(lambda: modify_plan(self.select_index, "move_up", None))
             delete_button.clicked.connect(lambda: modify_plan(self.select_index, "delete", None))
             move_down_button.clicked.connect(lambda: modify_plan(self.select_index, "move_down", None))
+
+        screen_l.addWidget(rest_button, 0, 0, Qt.AlignmentFlag.AlignCenter)
+        screen_l.addWidget(exercise_library_area, 1, 0, 1, 2, Qt.AlignmentFlag.AlignCenter)
+        screen_l.addWidget(plan_details_area, 0, 1, 1, 2, Qt.AlignmentFlag.AlignCenter)
+        screen_l.addWidget(navigation_buttons_frame, 2, 1, Qt.AlignmentFlag.AlignCenter)
+        screen_l.addWidget(workout_plan_area, 0, 2, 1, 2, Qt.AlignmentFlag.AlignCenter)
+
+        if select_area == "Plan":
+            screen_l.addWidget(plan_adjust_buttons_frame, 2, 2, Qt.AlignmentFlag.AlignCenter)
+        else:
+            screen_l.addWidget(start_button_frame, 2, 2, Qt.AlignmentFlag.AlignCenter)
+
 
     def _generate_exercise_library_area(self, exercise_info, exercise_order, select_area, select_index):
         exercise_library_area = QGroupBox()
@@ -234,6 +252,8 @@ class PlanWorkoutScreen(QWidget):
             reps_value = workout_plan[select_index]["reps"]
             reps_string = str(reps_value)
             plan_details_reps_field.setText(reps_string)
+
+        return plan_details_area
 
     def _generate_workout_plan_area(self, exercise_info, workout_plan, select_area, select_index):
         workout_plan_area = QGroupBox()

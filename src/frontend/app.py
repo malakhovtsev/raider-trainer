@@ -16,7 +16,7 @@ from frontend.home_screen import HomeScreen
 from frontend.admin_screen import AdminScreen
 from frontend.plan_workout_screen import PlanWorkoutScreen
 from frontend.workout_screen import WorkoutScreen
-from frontend.__init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH
+from frontend.__init__ import STYLESHEETS_PATH, EXERCISE_LIBRARY_PATH, EXERCISE_ORDER_PATH
 
 class RaiderTrainerFrontend(QMainWindow):
     def __init__(self):
@@ -40,6 +40,13 @@ class RaiderTrainerFrontend(QMainWindow):
 
         with open(EXERCISE_LIBRARY_PATH) as exercise_json:
             self.exercise_library = json.load(exercise_json)
+
+        with open(EXERCISE_ORDER_PATH) as exercise_order_json:
+            self.exercise_order = json.load(exercise_order_json)
+
+        self.workout_plan = []
+        self.workout_screen_select_area = None
+        self.workout_screen_select_index = None
 
         self.navigate_to_home_screen()
 
@@ -116,21 +123,37 @@ class RaiderTrainerFrontend(QMainWindow):
 
     def navigate_to_plan_workout_screen(self):
         self.setCentralWidget(PlanWorkoutScreen(
-            self.exercise_library.keys(),
-            ["Example Plan"],
+            self.exercise_library,
+            self.exercise_order,
             True,
+            self.workout_plan,
+            self.workout_screen_select_area,
+            self.workout_screen_select_index,
             self.navigate_to_home_screen,
-            lambda: print("Navigate to select preset screen"),
+            self.navigate_to_home_screen,
             self.navigate_to_workout_screen,
-            lambda i: print(f"Use option {i}"),
-            lambda i: print(f"Remove plan {i}")
+            self.modify_workout_screen_selection,
+            self.modify_workout_screen_details,
+            self.modify_workout_plan
         ))
 
     def navigate_to_workout_screen(self):
         self.setCentralWidget(WorkoutScreen())
+
+    def modify_workout_screen_selection(self, select_area, select_index):
+        pass
+
+    def modify_workout_screen_details(self, area, index, field, increase):
+        pass
+
+    def modify_workout_plan(self, index, action, exercise):
+        pass
 
 def run_app():
     app = QApplication(sys.argv)
     app.setFont(QFont("serif", 20))
     frontend = RaiderTrainerFrontend()
     sys.exit(app.exec())
+
+if __name__ == "__main__":
+    run_app()
