@@ -12,10 +12,27 @@ WINDOW = "RaiderTrainer"
 COUNTDOWN_SECONDS = 3
 
 class Webcam:
-    """The camera, opened once per workout."""
+    """The camera, opened once per workout. Press c in the window to switch to the next one."""
 
-    def __init__(self, index: int = 0) -> None:
-        self._capture = cv2.VideoCapture(index)
+    _index = 0  # the camera chosen last, so it's used again until the app closes
+
+    def __init__(self) -> None:
+        self._capture = cv2.VideoCapture(Webcam._index)
+        if not self._capture.isOpened() and Webcam._index != 0:
+            self._use_first_camera()  # the chosen camera was unplugged
+
+    def next_camera(self) -> None:
+        """Switch to the next camera, or back to the first after the last one."""
+        self._capture.release()
+        Webcam._index += 1
+        self._capture = cv2.VideoCapture(Webcam._index)
+        if not self._capture.isOpened():
+            self._use_first_camera()
+        print(f"Using camera {Webcam._index}.")
+
+    def _use_first_camera(self) -> None:
+        Webcam._index = 0
+        self._capture = cv2.VideoCapture(0)
 
     @property
     def opened(self) -> bool:
@@ -64,10 +81,13 @@ def scan_weight(camera: Webcam, reader, rejected: set) -> float | None:
                 return weight
             image = frame.copy()
             _draw_readings(image, ocr.readings)
-            _draw_text(image, "Show the weight's number   t = type it")
+            _draw_text(image, "Show the weight's number   t = type it   c = next camera")
             cv2.imshow(WINDOW, image)
-            if cv2.waitKey(1) & 0xFF == ord("t"):
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("t"):
                 return None
+            if key == ord("c"):
+                camera.next_camera()
     finally:
         ocr.stop()
         _close_window()
@@ -165,12 +185,15 @@ def _get_ready(session: WorkoutSession, camera: Webcam, detector: PoseRepDetecto
         detector.process(frame)  # keeps tracking so the skeleton shows; these reps are dropped
         image = detector.annotated_frame
         if countdown_ends is None:
-            _draw_text(image, "Get in position   space = start")
+            _draw_text(image, "Get in position   space = start   c = next camera")
         else:
             _draw_text(image, f"Starting in {int(countdown_ends - time.monotonic()) + 1}...")
         cv2.imshow(WINDOW, image)
-        if cv2.waitKey(1) & 0xFF == ord(" ") and countdown_ends is None:
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord(" ") and countdown_ends is None:
             countdown_ends = time.monotonic() + COUNTDOWN_SECONDS
+        elif key == ord("c") and countdown_ends is None:
+            camera.next_camera()
     return True
 
 def _close_window() -> None:
