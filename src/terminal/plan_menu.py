@@ -13,17 +13,20 @@ class PlanMenu(Menu):
         """True once the user chose Start workout with a valid plan."""
 
     def _options(self):
-        return {
-            "1": ("Show plan", self._show_plan),
-            "2": ("Add exercise", self._add_exercise),
-            "3": ("Add rest", self._add_rest),
-            "4": ("Remove item", self._remove),
-            "5": ("Move item", self._move),
-            "6": ("Load plan from file", self._load),
-            "7": ("Save plan to file", self._save),
-            "8": ("Start workout", self._start),
-            "9": ("Cancel", self._close),
-        }
+        # exercises and rests alternate, so only the one allowed next is offered
+        add = (("Add exercise", self._add_exercise) if self.plan.can_add_exercise
+               else ("Add rest", self._add_rest))
+        actions = [
+            ("Show plan", self._show_plan),
+            add,
+            ("Remove item", self._remove),
+            ("Move item", self._move),
+            ("Load plan from file", self._load),
+            ("Save plan to file", self._save),
+            ("Start workout", self._start),
+            ("Cancel", self._close),
+        ]
+        return {str(number): action for number, action in enumerate(actions, start=1)}
 
     def _on_open(self) -> None:
         if self.plan.entries:

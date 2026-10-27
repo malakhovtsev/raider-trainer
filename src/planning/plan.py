@@ -41,13 +41,25 @@ class WorkoutPlan:
         """The exercise ids this plan accepts, in the order given."""
         return self._exercise_ids
 
+    @property
+    def can_add_exercise(self) -> bool:
+        """True if the next item must be an exercise: the plan is empty or ends with a rest."""
+        return not self._entries or isinstance(self._entries[-1], PlannedRest)
+
+    @property
+    def can_add_rest(self) -> bool:
+        """True if the next item must be a rest: the plan ends with an exercise."""
+        return not self.can_add_exercise
+
     def add_exercise(self, name: str, reps: int) -> PlannedExercise:
-        """Add an exercise to the end of the plan.
+        """Add an exercise to the end of the plan. Exercises and rests alternate.
 
         Raises:
-            InvalidPlanError: If the exercise is not in the library, or reps is not
-                a whole number of 1 or more.
+            InvalidPlanError: If the plan ends with an exercise, the exercise is not in the
+                library, or reps is not a whole number of 1 or more.
         """
+        if not self.can_add_exercise:
+            raise InvalidPlanError("Add a rest before the next exercise.")
         if name not in self._exercise_ids:
             raise InvalidPlanError(f'"{name}" is not in the exercise library.')
         _check_count("Reps", reps)
@@ -56,11 +68,14 @@ class WorkoutPlan:
         return entry
 
     def add_rest(self, duration: int) -> PlannedRest:
-        """Add a rest period, in seconds, to the end of the plan.
+        """Add a rest period, in seconds, to the end of the plan. Rests only go between exercises.
 
         Raises:
-            InvalidPlanError: If duration is not a whole number of 1 or more.
+            InvalidPlanError: If the plan doesn't end with an exercise, or duration is not
+                a whole number of 1 or more.
         """
+        if not self.can_add_rest:
+            raise InvalidPlanError("A rest can only come right after an exercise.")
         _check_count("Rest duration", duration)
         entry = PlannedRest(duration)
         self._entries.append(entry)
@@ -90,13 +105,23 @@ class WorkoutPlan:
         self._entries.clear()
 
     def check_ready(self) -> None:
-        """Check the plan can be started: it needs at least one exercise.
+        """Check the plan can be started: exercises and rests alternate, starting and ending with an exercise.
+
+        Adding always keeps that order; editing (remove, move) can break it, and this is
+        where that's caught.
 
         Raises:
-            InvalidPlanError: If the plan has no exercises.
+            InvalidPlanError: If the plan has no exercises or doesn't alternate.
         """
         if not any(isinstance(e, PlannedExercise) for e in self._entries):
             raise InvalidPlanError("Add at least one exercise before starting.")
+        if isinstance(self._entries[0], PlannedRest) or isinstance(self._entries[-1], PlannedRest):
+            raise InvalidPlanError("The plan can't start or end with a rest.")
+        for before, after in zip(self._entries, self._entries[1:]):
+            if isinstance(before, PlannedRest) and isinstance(after, PlannedRest):
+                raise InvalidPlanError("Two rests can't be next to each other.")
+            if isinstance(before, PlannedExercise) and isinstance(after, PlannedExercise):
+                raise InvalidPlanError("Two exercises need a rest between them.")
 
     def to_json(self) -> list:
         """The plan in the workout plan JSON format."""

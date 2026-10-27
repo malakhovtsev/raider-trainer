@@ -1,4 +1,7 @@
 py -m venv .venv
 .venv/Scripts/activate.bat
 pip install -r requirements.txt
+rem easyocr installs a window-less OpenCV that would break the camera window; keep the normal one
+pip uninstall -y opencv-python-headless
+pip install --force-reinstall --no-deps opencv-python
 deactivate

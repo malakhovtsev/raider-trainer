@@ -38,4 +38,8 @@ On Windows:
 cmd setup/windows
 ```
 
+On Linux, if the setup or the camera window fails on a minimal install, add the system packages first (Debian/Ubuntu: `sudo apt install python3-venv libgl1 libglib2.0-0 libxcb1`). If the camera window complains about a "Qt platform plugin" on Wayland, run with `QT_QPA_PLATFORM=xcb`.
+
+The first webcam workout downloads the OCR models, so it needs an internet connection once.
+
 If you're using a python linter or syntax completion tool, you'll have to update the interpreter path to be `.venv/bin/python` so that it can see the installed packages.

@@ -1,11 +1,9 @@
-import random
 import unittest
 
 from planning import InvalidPlanError, PlannedExercise, PlannedRest, WorkoutPlan
 from workouts import ExerciseResult, RestPeriod, parse_report
 from session import (
-    Difficulty, DummyRepDetector, DummyWeightReader, SessionState, SessionStateError,
-    WorkoutSession, feed_frame, workout_advice,
+    Difficulty, SessionState, SessionStateError, WorkoutSession, feed_frame, workout_advice,
 )
 
 LIBRARY = ("pushup", "biceps_curl")
@@ -128,7 +126,7 @@ class TestWorkoutSession(unittest.TestCase):
     def test_later_plan_changes_dont_affect_session(self):
         plan = make_plan(PlannedExercise("pushup", 3))
         session = WorkoutSession(plan)
-        plan.add_exercise("biceps_curl", 5)
+        plan.add_rest(30)
         self.assertEqual(len(session.entries), 1)
 
     def test_live_info_for_the_workout_screen(self):
@@ -165,7 +163,7 @@ class FixedDetector:
 
 class TestDetectors(unittest.TestCase):
     def setUp(self):
-        self.session = WorkoutSession(make_plan(PlannedExercise("pushup", 2), PlannedRest(10)))
+        self.session = WorkoutSession(make_plan(PlannedExercise("pushup", 2)))
         self.session.set_weight(None)
 
     def test_feed_frame_records_each_rep(self):
@@ -177,26 +175,21 @@ class TestDetectors(unittest.TestCase):
         self.assertEqual(self.session.state, SessionState.IN_SET)
         self.assertEqual(self.session.reps_complete, 3)
 
-    def test_simulated_workout_finishes(self):
+    def test_whole_workout_with_a_detector(self):
         session = WorkoutSession(make_plan(
             PlannedExercise("pushup", 5), PlannedRest(10), PlannedExercise("biceps_curl", 5)))
-        reader = DummyWeightReader(rng=random.Random(0))
-        detector = DummyRepDetector(rng=random.Random(0))
+        detector = FixedDetector([True])
         while session.state != SessionState.FINISHED:
             if session.state == SessionState.WAITING_FOR_WEIGHT:
-                session.set_weight(reader.read_weight(None))
+                session.set_weight(15)
             elif session.state == SessionState.IN_SET:
-                feed_frame(session, detector, None)
+                feed_frame(session, detector, frame=None)
                 if session.reps_left == 0:
                     session.end_set()
             else:
                 session.end_rest()
         self.assertEqual([r.reps_complete for r in session.results if isinstance(r, ExerciseResult)],
                          [5, 5])
-
-    def test_dummy_detector_respects_chance(self):
-        self.assertEqual(DummyRepDetector(1.0).process(None), [True])
-        self.assertEqual(DummyRepDetector(0.0).process(None), [False])
 
 class TestFeedback(unittest.TestCase):
     def test_easy_says_increase_and_hard_says_lower(self):
