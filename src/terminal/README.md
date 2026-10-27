@@ -9,6 +9,15 @@ cd src
 python3 -m terminal.cli
 ```
 
+For webcam rep counting, run it with the project's environment instead (set it up once with `setup/linux_mac` or `setup/windows`):
+
+```
+cd src
+../.venv/bin/python -m terminal.cli
+```
+
+On Windows: `..\.venv\Scripts\python -m terminal.cli`. The first time, the operating system asks for camera permission for your terminal or editor.
+
 It uses the real database, `data/raider.db` at the repo root. Delete that file to reset all accounts and workouts.
 
 ## Menus
@@ -26,8 +35,8 @@ The app starts on the **homescreen** as a guest, like the flowchart. The homescr
     - **Start workout**: checks the plan and starts the **workout session** (below).
     - **Cancel**: back to the homescreen.
   - **Workout session**, following the flowchart:
-    - First it asks whether to **simulate reps** with the dummy rep detector, or type each one.
-    - Before each set: **Enter weight manually?** **y** to type it, **n** for the dummy OCR, **s** to skip the exercise.
+    - First it asks where reps come from: **w** webcam (a camera window with pose tracking counts your reps; press **n** in that window for the next set), **s** simulated by the dummy detector, or **t** typed.
+    - Before each set: **Enter weight manually?** **y** to type it, **n** to read it, **s** to skip the exercise. In webcam mode, **n** shows the camera: hold the weight's number up, press space, and confirm the number it read (or press **t** to type it). In the other modes, **n** uses the dummy OCR.
     - During a set: type **f** (full rep), **p** (partial rep) or **n** (next set), or watch the simulated reps. Only full reps count down, and the set ends only when you choose.
     - Rests: a live countdown; press Enter when you're ready for the next set.
     - At the end: a summary with performance per exercise, **Was the workout easy or hard?** with advice for your next plan, then **Do you want to save the workout?** (logged-in users only), then **Begin new session?** to run the same plan again.
