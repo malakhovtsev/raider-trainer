@@ -55,7 +55,7 @@ class TestBuildingPlan(unittest.TestCase):
                          ["db_press", "pushup", "rest"])
 
     def test_bad_index_is_rejected(self):
-        self.plan.add_rest(30)
+        self.plan.add_exercise("pushup", 10)
         for bad in (lambda: self.plan.remove(1), lambda: self.plan.remove(-1),
                     lambda: self.plan.move(0, 5)):
             with self.assertRaises(InvalidPlanError):
@@ -64,11 +64,50 @@ class TestBuildingPlan(unittest.TestCase):
     def test_ready_needs_an_exercise(self):
         with self.assertRaises(InvalidPlanError):
             self.plan.check_ready()
+        self.plan.add_exercise("pushup", 10)
+        self.plan.check_ready()
+
+    def test_rest_only_after_an_exercise(self):
+        with self.assertRaises(InvalidPlanError):
+            self.plan.add_rest(30)
+        self.plan.add_exercise("pushup", 10)
+        self.plan.add_rest(30)
+        with self.assertRaises(InvalidPlanError):
+            self.plan.add_rest(30)
+
+    def test_exercise_only_after_a_rest(self):
+        self.assertTrue(self.plan.can_add_exercise)
+        self.plan.add_exercise("pushup", 10)
+        self.assertTrue(self.plan.can_add_rest)
+        with self.assertRaises(InvalidPlanError):
+            self.plan.add_exercise("biceps_curl", 10)
+        self.plan.add_rest(30)
+        self.assertTrue(self.plan.can_add_exercise)
+        self.plan.add_exercise("biceps_curl", 10)
+        self.plan.check_ready()
+
+    def test_removing_a_rest_between_exercises_is_caught_at_start(self):
+        self.plan.add_exercise("pushup", 10)
+        self.plan.add_rest(30)
+        self.plan.add_exercise("biceps_curl", 10)
+        self.plan.remove(1)  # pushup, curl
+        with self.assertRaisesRegex(InvalidPlanError, "rest between"):
+            self.plan.check_ready()
+
+    def test_plan_ending_with_rest_cant_start(self):
+        self.plan.add_exercise("pushup", 10)
         self.plan.add_rest(30)
         with self.assertRaises(InvalidPlanError):
             self.plan.check_ready()
-        self.plan.add_exercise("pushup", 10)
-        self.plan.check_ready()
+
+    def test_removing_between_rests_is_caught_at_start(self):
+        for add in (lambda: self.plan.add_exercise("pushup", 10), lambda: self.plan.add_rest(30),
+                    lambda: self.plan.add_exercise("pushup", 10), lambda: self.plan.add_rest(30),
+                    lambda: self.plan.add_exercise("pushup", 10)):
+            add()
+        self.plan.remove(2)  # leaves two rests next to each other
+        with self.assertRaisesRegex(InvalidPlanError, "next to each other"):
+            self.plan.check_ready()
 
 class TestPlanJson(unittest.TestCase):
     def test_default_plan_loads(self):

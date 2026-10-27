@@ -128,7 +128,7 @@ class TestWorkoutSession(unittest.TestCase):
     def test_later_plan_changes_dont_affect_session(self):
         plan = make_plan(PlannedExercise("pushup", 3))
         session = WorkoutSession(plan)
-        plan.add_exercise("biceps_curl", 5)
+        plan.add_rest(30)
         self.assertEqual(len(session.entries), 1)
 
     def test_live_info_for_the_workout_screen(self):
@@ -165,7 +165,7 @@ class FixedDetector:
 
 class TestDetectors(unittest.TestCase):
     def setUp(self):
-        self.session = WorkoutSession(make_plan(PlannedExercise("pushup", 2), PlannedRest(10)))
+        self.session = WorkoutSession(make_plan(PlannedExercise("pushup", 2)))
         self.session.set_weight(None)
 
     def test_feed_frame_records_each_rep(self):
