@@ -1,7 +1,7 @@
 
 from .app import App
 
-def login(app: App, preset, get_username, get_password, home_preset, admin_preset):
+def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
     password = get_password()
     result = app.auth_service.login(username, password)
@@ -12,7 +12,7 @@ def login(app: App, preset, get_username, get_password, home_preset, admin_prese
         else:
             admin_preset(app)
     else:
-        preset(app, result.message)
+        login_preset(app, result.message, username)
 
 def register(app: App, preset, get_username, get_password, home_preset):
     username = get_username()
@@ -20,9 +20,10 @@ def register(app: App, preset, get_username, get_password, home_preset):
 
     result = app.auth_service.register(username, password)
     if result.ok:
+        app.auth_service.login(username, password)
         home_preset(app)
     else:
-        preset(app, result.message)
+        preset(app, result.message, username, password)
 
 def lock_user(app: App, preset, username):
     app.auth_service.lock_user(username)

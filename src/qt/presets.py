@@ -46,15 +46,17 @@ def login_preset(app: App, prompt = "", username = ""):
         ])
     ])
 
-def create_account_preset(app: App, prompt = ""):
+def create_account_preset(app: App, prompt = "", username = "", password = ""):
     screen = app.screen
     create_account_menu_elements = []
     create_account_fields = menu(line_edit, [
             ("Username", 12, False),
-            ("Password", 20, True),
+            ("Password", 20, False),
         ], create_account_menu_elements)
 
     [username_field, password_field] = create_account_menu_elements
+    username_field.setText(username)
+    password_field.setText(password)
 
     screen.clear()
     screen.title("Create Account")
