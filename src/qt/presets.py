@@ -52,10 +52,9 @@ def create_account_preset(app: App, prompt = ""):
     create_account_fields = menu(line_edit, [
             ("Username", 12, False),
             ("Password", 20, True),
-            ("Confirm Password", 20, True)
         ], create_account_menu_elements)
 
-    [username_field, password_field, confirm_password_field] = create_account_menu_elements
+    [username_field, password_field] = create_account_menu_elements
 
     screen.clear()
     screen.title("Create Account")
@@ -63,7 +62,7 @@ def create_account_preset(app: App, prompt = ""):
     screen.contents([
         create_account_fields,
         menu(button, [
-            ("Create Account", session.register, app, create_account_preset, username_field.text, password_field.text, confirm_password_field.text, home_preset),
+            ("Create Account", session.register, app, create_account_preset, username_field.text, password_field.text, home_preset),
             ("Return to Log In", login_preset, app),
             ("Return Home", home_preset, app)
         ])
