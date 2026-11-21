@@ -8,23 +8,23 @@ def home_preset(app: App):
     screen.clear()
     screen.title("Raider Trainer")
 
-    auth_button = None
-
     if app.user is None:
         screen.prompt("Logged in as guest")
-        auth_button = ("Log In", login_preset, app)
+        screen.contents([
+            menu(button, [
+                ("Start Workout", None, None),
+                ("Log In", login_preset, app)
+            ])
+        ])
     else:
         screen.prompt(f"Welcome, {app.user.username}!")
-        auth_button = ("Log Out", session.logout_to_home, app, home_preset)
-
-    screen.contents([
-        menu(button, [
-            ("Start Workout", None, None),
-            ("Admin Menu", admin_preset, app),
-            ("Saved Workouts", None, None),
-            auth_button
+        screen.contents([
+            menu(button, [
+                ("Start Workout", None, None),
+                ("Saved Workouts", None, None),
+                ("Log In", login_preset, app)
+            ])
         ])
-    ])
 
 
 def login_preset(app: App, prompt = "", username = ""):
