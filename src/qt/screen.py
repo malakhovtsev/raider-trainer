@@ -1,6 +1,6 @@
 
 from PyQt6.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox, QLabel
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 
 class Screen(QWidget):
     def __init__(self):
@@ -25,14 +25,22 @@ class Screen(QWidget):
         content_layout.addWidget(prompt_label)
         content_layout.addWidget(contents_box)
 
+        clock = QTimer()
+        clock.setInterval(10)
+        clock.setSingleShot(False)
+        clock.start()
+
         self.title_label = title_label
         self.prompt_label = prompt_label
         self.contents_box_layout = contents_box.layout()
+        self.clock = clock
         self.show()
 
     def clear(self):
         self.title_label.setText("")
         self.prompt_label.setText("")
+        try: self.clock.timeout.disconnect() 
+        except: pass
         _clear_layout(self.contents_box_layout)
         self.show()
 
@@ -54,6 +62,9 @@ class Screen(QWidget):
             self.contents_box_layout.addWidget(content_item)
 
         self.show()
+
+    def update(self, update_callback):
+        self.clock.timeout.connect(update_callback)
 
 def _clear_layout(layout):
     while layout.count() > 0:
