@@ -211,8 +211,13 @@ def workout_plan_add_preset(app: App):
         plan_entries.append((entry, None, None, None, None))
 
     exercise_selection_list = selection_list(app.plan.exercise_ids)
-    get_selected_exercise = lambda: exercise_selection_list.currentItem().text()
     reps_spinner = spinner("Reps: ", " reps", 15, 5)
+
+    def get_selected_exercise():
+        item = exercise_selection_list.currentItem()
+        if item != None:
+            return item.text()
+        return None
 
     screen.contents([
         bucket_menu([
