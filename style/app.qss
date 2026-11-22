@@ -11,9 +11,18 @@ QGroupBox * {
     background-color: #f0f;
 }
 
+QGroupBox QGroupBox QGroupBox QGroupBox {
+    color: #000;
+    background-color: #fff;
+}
+
+QGroupBox QGroupBox QGroupBox QGroupBox QLabel {
+    color: #000;
+    background-color: #fff;
+}
+
 QPushButton {
-    width: 150%;
-    margin: 0;
+    padding: 10px;
     border: #000;
     background-color: #e00;
 }

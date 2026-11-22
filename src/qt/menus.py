@@ -32,6 +32,7 @@ def bucket_menu(widgets):
 def button(text, callback = None, *callback_args):
     button = QPushButton()
     button.setText(text)
+    button.adjustSize()
     if callback != None:
         button.clicked.connect(lambda: callback(*callback_args))
 
