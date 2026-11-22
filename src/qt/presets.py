@@ -192,7 +192,7 @@ def workout_move_plan_preset(app: App, move_index):
     move_option_buttons = []
     if move_index > 0:
         move_option_buttons.append(("Move Up", session.move_plan_entry, app, workout_move_plan_preset, move_index, move_index - 1))
-    if move_index < len(app.plan.entries):
+    if move_index < len(app.plan.entries) - 1:
         move_option_buttons.append(("Move Down", session.move_plan_entry, app, workout_move_plan_preset, move_index, move_index + 1))
     move_option_buttons.append(("End Move", workout_plan_preset, app))
 
