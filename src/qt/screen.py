@@ -37,7 +37,7 @@ class Screen(QWidget):
         self.show()
 
     def title(self, title):
-        self.title_label.setText(title)
+        self.title_label.setText(f"<h1>{title}</h1>")
         self.show()
 
     def prompt(self, prompt):

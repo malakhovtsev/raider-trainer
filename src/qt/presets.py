@@ -130,7 +130,7 @@ def workout_quick_preset(app: App):
     screen.contents([
         menu(button, [
             ("Yes", workout_plan_preset, app),
-            ("No", session.load_default_plan, app, workout_loading_preset)
+            ("No", session.default_plan, app, workout_loading_preset)
         ])
     ])
 
