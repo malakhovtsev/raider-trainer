@@ -1,5 +1,5 @@
 
-from .app import App
+from .app import App, EXERCISE_IDS
 from planning import InvalidPlanError, save_plan_file, load_plan_file, load_default_plan
 from PyQt6.QtWidgets import QFileDialog
 
@@ -85,7 +85,7 @@ def load_plan(app: App, preset):
         return
     
     try:
-        app.plan = load_plan_file(q_url.path(), app.plan.exercise_ids)
+        app.plan = load_plan_file(q_url.path(), EXERCISE_IDS)
         preset(app)
     except InvalidPlanError as e:
         preset(app, str(e))
@@ -105,7 +105,7 @@ def save_plan(app: App, preset):
         preset(app, str(e))
 
 def default_plan(app: App, preset):
-    app.plan = load_default_plan(app.plan.exercise_ids)
+    app.plan = load_default_plan(EXERCISE_IDS)
     preset(app)
 
 def clear_plan(app: App, preset):

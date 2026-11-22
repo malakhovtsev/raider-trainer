@@ -4,7 +4,7 @@ from auth import AuthService, UserRepository, User
 from workouts import WorkoutService, WorkoutRepository
 from planning import WorkoutPlan
 
-EXERCISE_IDS = ["pushup", "biceps-curl"] # stand-in
+EXERCISE_IDS = ["pushup", "biceps_curl"] # stand-in
 
 class App:
     user: User
