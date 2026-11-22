@@ -1,6 +1,7 @@
 
 from .app import App
-from planning import InvalidPlanError
+from planning import InvalidPlanError, save_plan_file, load_plan_file, load_default_plan
+from PyQt6.QtWidgets import QFileDialog
 
 def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
@@ -75,11 +76,37 @@ def add_exercise(app: App, workout_plan_preset, get_exercise_id, get_reps):
     except InvalidPlanError as e:
         workout_plan_preset(app, str(e))
 
-def load_plan():
-    pass
+def load_plan(app: App, preset):
+    dialog = QFileDialog()
+    dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
+    (q_url, ok) = dialog.getOpenFileUrl()
+    if not q_url.isValid():
+        preset(app)
+        return
+    
+    try:
+        app.plan = load_plan_file(q_url.path(), app.plan.exercise_ids)
+        preset(app)
+    except InvalidPlanError as e:
+        preset(app, str(e))
 
-def save_plan():
-    pass
+def save_plan(app: App, preset):
+    dialog = QFileDialog()
+    dialog.setFileMode(QFileDialog.FileMode.AnyFile)
+    (q_url, ok) = dialog.getSaveFileUrl()
+    if not q_url.isValid():
+        preset(app)
+        return
+    
+    try:
+        save_plan_file(app.plan, q_url.path())
+        preset(app)
+    except InvalidPlanError as e:
+        preset(app, str(e))
+
+def default_plan(app: App, preset):
+    app.plan = load_default_plan(app.plan.exercise_ids)
+    preset(app)
 
 def clear_plan(app: App, preset):
     app.plan.clear()

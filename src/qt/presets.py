@@ -148,15 +148,15 @@ def workout_plan_preset(app: App, prompt = ""):
     try:
         app.plan.check_ready()
         option_buttons = [
-            ("Load Plan from File", session.load_plan, app),
-            ("Save Plan to File", session.save_plan, app),
+            ("Load Plan from File", session.load_plan, app, workout_plan_preset),
+            ("Save Plan to File", session.save_plan, app, workout_plan_preset),
             ("Start Workout", workout_loading_preset, app),
             ("Cancel", home_preset, app)
         ]
     except:
         option_buttons = [
-            ("Load Plan from File", session.load_plan, app),
-            ("Save Plan to File", session.save_plan, app),
+            ("Load Plan from File", session.load_plan, app, workout_plan_preset),
+            ("Save Plan to File", session.save_plan, app, workout_plan_preset),
             ("Cancel", home_preset, app)
         ]
 
