@@ -1,7 +1,8 @@
 
-from .menus import menu, button, line_edit, user_block
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list
 from .app import App
 from . import session
+from planning import InvalidPlanError
 
 def home_preset(app: App):
     screen = app.screen
@@ -12,7 +13,7 @@ def home_preset(app: App):
         screen.prompt("Logged in as guest")
         screen.contents([
             menu(button, [
-                ("Start Workout", None, None),
+                ("Start Workout", workout_quick_preset, app),
                 ("Log In", login_preset, app)
             ])
         ])
@@ -20,7 +21,7 @@ def home_preset(app: App):
         screen.prompt(f"Welcome, {app.user.username}!")
         screen.contents([
             menu(button, [
-                ("Start Workout", None, None),
+                ("Start Workout", workout_quick_preset, app),
                 ("Saved Workouts", None, None),
                 ("Log In", login_preset, app)
             ])
@@ -118,5 +119,138 @@ def admin_preset_reset_password(app: App, username, prompt = ""):
         menu(button, [
             ("Reset Password", session.reset_password, app, admin_preset_reset_password, admin_preset, username, new_password_field.text),
             ("Back to Admin Panel", admin_preset, app)
+        ])
+    ])
+
+def workout_quick_preset(app: App):
+    screen = app.screen
+    screen.clear()
+    screen.title("Start Workout")
+    screen.prompt("Would you like to plan your own workout?")
+    screen.contents([
+        menu(button, [
+            ("Yes", workout_plan_preset, app),
+            ("No", workout_loading_preset, app)
+        ])
+    ])
+
+def workout_plan_preset(app: App, prompt = ""):
+    screen = app.screen
+    screen.clear()
+    screen.prompt(prompt)
+    screen.title("Workout Planning")
+
+    plan_entries = []
+    for index, entry in enumerate(app.plan.entries):
+        plan_entries.append((entry, session.remove_plan_entry, (app, workout_plan_preset, index), workout_move_plan_preset, (app, index)))
+
+    option_buttons = None
+    try:
+        app.plan.check_ready()
+        option_buttons = [
+            ("Load Plan from File", session.load_plan, app),
+            ("Save Plan to File", session.save_plan, app),
+            ("Start Workout", workout_loading_preset, app),
+            ("Cancel", home_preset, app)
+        ]
+    except:
+        option_buttons = [
+            ("Load Plan from File", session.load_plan, app),
+            ("Save Plan to File", session.save_plan, app),
+            ("Cancel", home_preset, app)
+        ]
+
+    if len(app.plan.entries) > 0:
+        option_buttons.insert(0, ("Clear Plan", session.clear_plan, app, workout_plan_preset))
+        try:
+            app.plan.check_ready()
+        except InvalidPlanError as e:
+            screen.prompt(str(e))
+
+    if app.plan.can_add_exercise:
+        option_buttons.insert(0, ("Add Exercise", workout_plan_add_preset, app))
+    if app.plan.can_add_rest:
+        option_buttons.insert(0, ("Add Rest", workout_plan_rest_preset, app))
+
+    screen.contents([
+        menu(plan_entry_block, plan_entries),
+        menu(button, option_buttons)
+    ])
+
+def workout_move_plan_preset(app: App, move_index):
+    screen = app.screen
+    screen.clear()
+    screen.title("Workout Planning")
+
+    plan_entries = []
+    for index, entry in enumerate(app.plan.entries):
+        if (index == move_index):
+            plan_entries.append((entry, None, None, None, None))
+        else:
+            plan_entries.append((entry, None, None, workout_move_plan_preset, (app, index)))
+
+    move_option_buttons = []
+    if move_index > 0:
+        move_option_buttons.append(("Move Up", session.move_plan_entry, app, workout_move_plan_preset, move_index, move_index - 1))
+    if move_index < len(app.plan.entries):
+        move_option_buttons.append(("Move Down", session.move_plan_entry, app, workout_move_plan_preset, move_index, move_index + 1))
+    move_option_buttons.append(("End Move", workout_plan_preset, app))
+
+    screen.contents([
+        menu(plan_entry_block, plan_entries),
+        menu(button, move_option_buttons)
+    ])
+
+def workout_plan_add_preset(app: App):
+    screen = app.screen
+    screen.clear()
+    screen.title("Workout Planning")
+
+    plan_entries = []
+    for index, entry in enumerate(app.plan.entries):
+        plan_entries.append((entry, None, None, None, None))
+
+    exercise_selection_list = selection_list(app.plan.exercise_ids)
+    get_selected_exercise = lambda: exercise_selection_list.currentItem().text()
+    reps_spinner = spinner("Reps: ", " reps", 15, 5)
+
+    screen.contents([
+        bucket_menu([
+            exercise_selection_list
+        ]),
+        menu(plan_entry_block, plan_entries),
+        bucket_menu([
+            reps_spinner,
+            button("Add Exercise", session.add_exercise, app, workout_plan_preset, get_selected_exercise, reps_spinner.value),
+            button("Cancel", workout_plan_preset, app)
+        ])
+    ])
+
+def workout_plan_rest_preset(app: App):
+    screen = app.screen
+    screen.clear()
+    screen.title("Workout Planning")
+
+    plan_entries = []
+    for index, entry in enumerate(app.plan.entries):
+        plan_entries.append((entry, None, None, None, None))
+
+    rest_duration_spinner = spinner("Duration: ", " seconds", 30, 15)
+
+    screen.contents([
+        menu(plan_entry_block, plan_entries),
+        bucket_menu([
+            rest_duration_spinner,
+            button("Add Rest", session.add_rest, app, workout_plan_preset, rest_duration_spinner.value),
+            button("Cancel", workout_plan_preset, app)
+        ])
+    ])
+
+def workout_loading_preset(app: App):
+    screen = app.screen
+    screen.clear()
+    screen.contents([
+        menu(button, [
+            ("Cancel", home_preset, app)
         ])
     ])

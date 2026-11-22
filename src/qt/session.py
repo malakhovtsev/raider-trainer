@@ -1,5 +1,6 @@
 
 from .app import App
+from planning import InvalidPlanError
 
 def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
@@ -43,3 +44,43 @@ def reset_password(app: App, fail_preset, success_preset, username, get_password
 def logout_to_home(app: App, home_preset):
     app.user = None
     home_preset(app)
+
+def remove_plan_entry(app: App, workout_plan_preset, index):
+    try:
+        app.plan.remove(index)
+        workout_plan_preset(app)
+    except InvalidPlanError as e:
+        workout_plan_preset(app, str(e))
+
+def move_plan_entry(app: App, workout_plan_move_preset, move_index, to_index):
+    try:
+        app.plan.move(move_index, to_index)
+        workout_plan_move_preset(app, to_index)
+    except InvalidPlanError as e:
+        workout_plan_move_preset(app, move_index, str(e))
+
+def add_rest(app: App, workout_plan_preset, get_rest_duration):
+    try:
+        app.plan.add_rest(get_rest_duration())
+        workout_plan_preset(app)
+    except InvalidPlanError as e:
+        workout_plan_preset(app, str(e))
+
+def add_exercise(app: App, workout_plan_preset, get_exercise_id, get_reps):
+    if not get_exercise_id() in app.plan.exercise_ids:
+        return
+    try:
+        app.plan.add_exercise(get_exercise_id(), get_reps())
+        workout_plan_preset(app)
+    except InvalidPlanError as e:
+        workout_plan_preset(app, str(e))
+
+def load_plan():
+    pass
+
+def save_plan():
+    pass
+
+def clear_plan(app: App, preset):
+    app.plan.clear()
+    preset(app)

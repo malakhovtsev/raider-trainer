@@ -1,5 +1,6 @@
 
-from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit
+from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget
+from planning import PlanEntry, PlannedRest
 
 def menu(element_func, data, elements: list = []):
     menu = QGroupBox()
@@ -15,6 +16,18 @@ def menu(element_func, data, elements: list = []):
     menu_layout.addStretch()
 
     return menu
+
+def bucket_menu(widgets):
+    bucket_menu = QGroupBox()
+    menu_layout = QVBoxLayout()
+    bucket_menu.setLayout(menu_layout)
+
+    for widget in widgets:
+        menu_layout.addWidget(widget)
+
+    menu_layout.addStretch()
+
+    return bucket_menu
 
 def button(text, callback = None, *callback_args):
     button = QPushButton()
@@ -66,3 +79,65 @@ def line_edit(placeholder_text = "", max_length = 20, password = False):
     if password:
         line_edit.setEchoMode(QLineEdit.EchoMode.Password)
     return line_edit
+
+def plan_entry_block(entry: PlanEntry, delete_callback, delete_callback_args, move_callback, move_callback_args):
+    block = QGroupBox()
+    layout = QHBoxLayout()
+    block.setLayout(layout)
+    if isinstance(entry, PlannedRest):
+        name_label = QLabel("Rest")
+        duration_label = QLabel(f"{entry.duration} seconds")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(duration_label)
+        if delete_callback != None:
+            delete_button = QPushButton("Delete")
+            delete_button.clicked.connect(lambda: delete_callback(*delete_callback_args))
+            layout.addWidget(delete_button)
+        if move_callback != None:
+            move_button = QPushButton("Move")
+            move_button.clicked.connect(lambda: move_callback(*move_callback_args))
+            layout.addWidget(move_button)    
+    else:
+        name_label = QLabel(entry.name)
+        duration_label = QLabel(f"{entry.reps} reps")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(duration_label)
+        if delete_callback != None:
+            delete_button = QPushButton("Delete")
+            delete_button.clicked.connect(lambda: delete_callback(*delete_callback_args))
+            layout.addWidget(delete_button)
+        if move_callback != None:
+            move_button = QPushButton("Move")
+            move_button.clicked.connect(lambda: move_callback(*move_callback_args))
+            layout.addWidget(move_button)
+    return block
+
+def available_exercise_block(exercise, select_callback, select_args):
+    block = QGroupBox()
+    layout = QHBoxLayout()
+    block.setLayout(layout)
+    name_label = QLabel(exercise)
+    select_button = QPushButton("Select")
+    select_button.clicked.connect(lambda: select_callback(*select_args))
+    layout.addWidget(name_label)
+    layout.addStretch()
+    layout.addWidget((select_button))
+    return block
+
+def spinner(prefix, suffix, default, step):
+    spinner = QSpinBox()
+    spinner.setMinimum(0)
+    spinner.setValue(default)
+    spinner.setMaximum(999)
+    spinner.setPrefix(prefix)
+    spinner.setSuffix(suffix)
+    spinner.setSingleStep(step)
+    return spinner
+
+def selection_list(options):
+    list = QListWidget()
+    list.addItems(options)
+    list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
+    return list
