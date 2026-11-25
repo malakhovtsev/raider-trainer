@@ -3,6 +3,7 @@ from .screen import Screen
 from auth import AuthService, UserRepository, User
 from workouts import WorkoutService, WorkoutRepository
 from planning import WorkoutPlan
+from session import WorkoutSession
 
 EXERCISE_IDS = ["pushup", "biceps_curl"] # stand-in
 
@@ -12,6 +13,7 @@ class App:
     auth_service: AuthService
     workout_service: WorkoutService
     plan: WorkoutPlan
+    session: WorkoutSession
 
     def __init__(self):
         self.user = None
@@ -21,3 +23,4 @@ class App:
         self.auth_service = AuthService(UserRepository())
         self.workout_service = WorkoutService(WorkoutRepository())
         self.plan = WorkoutPlan(EXERCISE_IDS)
+        self.session = None

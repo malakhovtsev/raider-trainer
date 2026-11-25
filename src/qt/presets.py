@@ -251,11 +251,19 @@ def workout_plan_rest_preset(app: App):
         ])
     ])
 
-def workout_loading_preset(app: App):
+def workout_loading_preset(app: App, prompt = ""):
     screen = app.screen
     screen.clear()
+
+    plan_entries = []
+    for index, entry in enumerate(app.plan.entries):
+        plan_entries.append((entry, None, None, None, None))
+
+    session.start_workout_session(app)
+
     screen.contents([
+        menu(plan_entry_block, plan_entries),
         menu(button, [
-            ("Cancel", home_preset, app)
+            ("Cancel", session.cancel_workout, app, home_preset)
         ])
     ])

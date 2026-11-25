@@ -2,6 +2,7 @@
 from .app import App, EXERCISE_IDS
 from planning import InvalidPlanError, save_plan_file, load_plan_file, load_default_plan
 from PyQt6.QtWidgets import QFileDialog
+from session import WorkoutSession
 
 def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
@@ -111,3 +112,10 @@ def default_plan(app: App, preset):
 def clear_plan(app: App, preset):
     app.plan.clear()
     preset(app)
+
+def start_workout_session(app: App):
+    app.session = WorkoutSession(app.plan)
+
+def cancel_workout(app: App, home_preset):
+    app.session = None
+    home_preset(app)
