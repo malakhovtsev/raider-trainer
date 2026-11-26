@@ -1,6 +1,9 @@
 
 from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget
 from planning import PlanEntry, PlannedRest
+from PIL import Image, ImageQt
+from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtCore import Qt
 
 def menu(element_func, data, elements: list = []):
     menu = QGroupBox()
@@ -142,3 +145,13 @@ def selection_list(options):
     list.addItems(options)
     list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
     return list
+
+def camera_feed(frame: Image):
+    feed = QLabel()
+    qimage = ImageQt.ImageQt(frame)
+    qimage = QImage(qimage)
+    qimage.flip(Qt.Orientation.Horizontal)
+    pixmap = QPixmap()
+    pixmap.convertFromImage(qimage)
+    feed.setPixmap(pixmap)
+    return feed
