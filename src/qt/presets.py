@@ -1,5 +1,5 @@
 
-from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed
 from .app import App
 from . import session
 from planning import InvalidPlanError
@@ -296,8 +296,16 @@ def workout_loading_preset(app: App, prompt = "", load = False):
 
     screen.update(workout_loading_preset, (app, prompt, True))
 
-def workout_session_preset(app: App, _):
+def workout_session_preset(app: App, _ = None):
     screen = app.screen
     screen.clear()
+
+    camera_frame = app.camera.read()
+
+    screen.contents([
+        bucket_menu([
+            camera_feed(camera_frame)
+        ])
+    ])
 
     screen.update(workout_session_preset, (app, None))
