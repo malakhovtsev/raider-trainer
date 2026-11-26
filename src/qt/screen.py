@@ -63,8 +63,10 @@ class Screen(QWidget):
 
         self.show()
 
-    def update(self, update_callback):
-        self.clock.timeout.connect(update_callback)
+    def update(self, update_callback, update_callback_args):
+        try: self.clock.timeout.disconnect()
+        except: pass
+        self.clock.timeout.connect(lambda: update_callback(*update_callback_args))
 
 def _clear_layout(layout):
     while layout.count() > 0:

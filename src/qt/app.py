@@ -4,6 +4,8 @@ from auth import AuthService, UserRepository, User
 from workouts import WorkoutService, WorkoutRepository
 from planning import WorkoutPlan
 from session import WorkoutSession
+from cv2 import VideoCapture
+from webcam.weight_reader import OcrWeightReader
 
 EXERCISE_IDS = ["pushup", "biceps_curl"] # stand-in
 
@@ -14,6 +16,9 @@ class App:
     workout_service: WorkoutService
     plan: WorkoutPlan
     session: WorkoutSession
+    camera: VideoCapture
+    camera_index: int
+    weight_reader: OcrWeightReader
 
     def __init__(self):
         self.user = None
@@ -24,3 +29,6 @@ class App:
         self.workout_service = WorkoutService(WorkoutRepository())
         self.plan = WorkoutPlan(EXERCISE_IDS)
         self.session = None
+        self.camera = None
+        self.camera_index = 0
+        self.weight_reader = None

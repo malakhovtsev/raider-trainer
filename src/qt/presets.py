@@ -251,15 +251,16 @@ def workout_plan_rest_preset(app: App):
         ])
     ])
 
-def workout_loading_preset(app: App, prompt = ""):
+def workout_loading_preset(app: App, prompt = "", load = False):
     screen = app.screen
     screen.clear()
+    screen.prompt(prompt)
+
+    prompt = ""
 
     plan_entries = []
     for index, entry in enumerate(app.plan.entries):
         plan_entries.append((entry, None, None, None, None))
-
-    session.start_workout_session(app)
 
     screen.contents([
         menu(plan_entry_block, plan_entries),
@@ -267,3 +268,30 @@ def workout_loading_preset(app: App, prompt = ""):
             ("Cancel", session.cancel_workout, app, home_preset)
         ])
     ])
+
+    while load:
+        if app.camera == None:
+            screen.prompt("Starting camera...")
+            session.start_camera(app)
+            screen.prompt("Started camera.")
+
+        if not app.camera.isOpened():
+            prompt = "Couldn't open camera."
+            screen.prompt("Couldn't open camera.")
+            app.camera = None
+            break
+
+        if app.weight_reader == None:
+            screen.prompt("Starting weight reader...")
+            session.start_weight_reader(app)
+            screen.prompt("Started weight reader.")
+
+        workout_session_preset(app)
+        return
+
+    screen.prompt(prompt)
+    screen.update(workout_loading_preset, (app, prompt, True))
+
+def workout_session_preset(app: App):
+    screen = app.screen
+    screen.clear()
