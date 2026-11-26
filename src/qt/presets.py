@@ -254,9 +254,9 @@ def workout_plan_rest_preset(app: App):
 def workout_loading_preset(app: App, prompt = "", load = False):
     screen = app.screen
     screen.clear()
-    screen.prompt(prompt)
 
-    prompt = ""
+    if load == False:
+        screen.prompt("Starting workout...")
 
     plan_entries = []
     for index, entry in enumerate(app.plan.entries):
@@ -274,9 +274,9 @@ def workout_loading_preset(app: App, prompt = "", load = False):
             screen.prompt("Starting camera...")
             session.start_camera(app)
             screen.prompt("Started camera.")
+            break
 
         if not app.camera.isOpened():
-            prompt = "Couldn't open camera."
             screen.prompt("Couldn't open camera.")
             app.camera = None
             break
@@ -285,13 +285,19 @@ def workout_loading_preset(app: App, prompt = "", load = False):
             screen.prompt("Starting weight reader...")
             session.start_weight_reader(app)
             screen.prompt("Started weight reader.")
+            break
+
+        if app.session == None:
+            session.start_workout_session(app)
+            break
 
         workout_session_preset(app)
         return
 
-    screen.prompt(prompt)
     screen.update(workout_loading_preset, (app, prompt, True))
 
-def workout_session_preset(app: App):
+def workout_session_preset(app: App, _):
     screen = app.screen
     screen.clear()
+
+    screen.update(workout_session_preset, (app, None))
