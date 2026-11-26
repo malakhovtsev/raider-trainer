@@ -1,8 +1,11 @@
 
-from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, plan_entry_block_overwrite
 from .app import App
 from . import session
 from planning import InvalidPlanError
+from session import SessionState
+import math
+from webcam import PoseRepDetector
 
 def home_preset(app: App):
     screen = app.screen
@@ -296,16 +299,129 @@ def workout_loading_preset(app: App, prompt = "", load = False):
 
     screen.update(workout_loading_preset, (app, prompt, True))
 
-def workout_session_preset(app: App, _ = None):
+def workout_session_preset(app: App):
     screen = app.screen
     screen.clear()
 
-    camera_frame = app.camera.read()
+    set_blocks = [None, None]
+    for entry in app.plan.entries:
+        set_blocks.append(plan_entry_block(entry, None, None, None, None))
+
+    ok, camera_frame = app.camera.read()
+    feed = camera_feed(camera_frame)
+
+    weight_spinner = spinner("Weight: ", " lb", 1, 1)
+    def detect_weight():
+        weight = app.weight_reader.read_weight(camera_frame)
+        if weight != None:
+            weight_spinner.setValue(weight)
+    def accept_weight():
+        session.set_weight(app, weight_spinner.value())
+    accept_weight_button = button("Set Weight", accept_weight)
+    detect_weight_button = button("Read Weight", detect_weight)
+
+    skip_set_button = button("Skip Set", app.session.skip)
+    reps_label = label(f"{app.session.reps_left} reps remaining")
+
+    rest_remaining_label = label("")
+    skip_rest_button = button("Skip Rest", app.session.skip)
+
+    workout_complete_label = label("Workout complete")
+    end_workout_button = button("End Workout", post_workout_preset, app)
 
     screen.contents([
         bucket_menu([
-            camera_feed(camera_frame)
+            feed
+        ]),
+        bucket_menu([
+            weight_spinner,
+            accept_weight_button,
+            detect_weight_button,
+            *set_blocks,
+            reps_label,
+            skip_set_button,
+            rest_remaining_label,
+            skip_rest_button,
+            workout_complete_label,
+            end_workout_button
         ])
     ])
 
-    screen.update(workout_session_preset, (app, None))
+    def update_screen():
+
+        ok, camera_frame = app.camera.read()
+
+        session_waiting_for_weight = app.session.state == SessionState.WAITING_FOR_WEIGHT
+        weight_spinner.setVisible(session_waiting_for_weight)
+        detect_weight_button.setVisible(session_waiting_for_weight)
+        accept_weight_button.setVisible(session_waiting_for_weight)
+
+        session_in_set = app.session.state == SessionState.IN_SET
+        skip_set_button.setVisible(session_in_set)
+        reps_label.setVisible(session_in_set)
+
+        if session_in_set and app.session.reps_left == 0:
+            app.session.end_set()
+
+        session_rest = app.session.state == SessionState.RESTING
+        rest_remaining_label.setText(f"{app.session.rest_seconds_left:.0f} seconds remaining")
+        rest_remaining_label.setVisible(session_rest)
+        skip_rest_button.setVisible(session_rest)
+
+        if session_rest and app.session.rest_seconds_left == 0:
+            app.session.end_rest()
+
+        for i in range(2, len(app.plan.entries) + 2):
+            set_blocks[i].setVisible(app.session.index == i - 2 and (session_in_set or session_rest))
+        
+        session_finished = app.session.state == SessionState.FINISHED
+        workout_complete_label.setVisible(session_finished)
+        end_workout_button.setVisible(session_finished)
+
+        if session_in_set:
+            if app.detector == None:
+                app.detector = PoseRepDetector(app.session.current.name)
+            else:
+                for full in app.detector.process(camera_frame):
+                    app.session.record_rep(full)
+                camera_frame = app.detector.annotated_frame
+
+        # plan_entry_block_overwrite(set_block, app.session.current)
+        camera_feed_overwrite(feed, camera_frame)
+
+    update_screen()
+    screen.update(update_screen)
+
+def post_workout_preset(app, easy_choice = None, alt_prompt = ""):
+    screen = app.screen
+    screen.clear()
+
+    if easy_choice == None:
+        screen.prompt("Was the workout easy or hard?")
+        screen.contents([
+            menu(button, [
+                ("Easy", post_workout_preset, app, True),
+                ("Hard", post_workout_preset, app, False)
+            ])
+        ])
+        return
+
+    if easy_choice == True:
+        screen.prompt("Nice work! Next time, add a set or increase the weight when you plan your workout.")
+
+    if easy_choice == False:
+        screen.prompt("Good effort! Next time, try fewer sets or a lighter weight when you plan your workout.")
+
+    if alt_prompt != "":
+        screen.prompt(alt_prompt)
+
+    save_workout_button = button("Save Workout", session.save_workout, app, post_workout_preset)
+    save_workout_button.setVisible(app.user != None)
+    home_button = button("Return Home", session.cancel_workout, app, home_preset)
+
+    screen.contents([
+        bucket_menu([
+            save_workout_button,
+            home_button
+        ])
+    ])

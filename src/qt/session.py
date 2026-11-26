@@ -2,7 +2,7 @@
 from .app import App, EXERCISE_IDS
 from planning import InvalidPlanError, save_plan_file, load_plan_file, load_default_plan
 from PyQt6.QtWidgets import QFileDialog
-from session import WorkoutSession
+from session import WorkoutSession, SessionState
 from cv2 import VideoCapture
 from webcam.weight_reader import OcrWeightReader
 
@@ -122,6 +122,7 @@ def cancel_workout(app: App, home_preset):
     app.session = None
     app.camera = None
     app.weight_reader = None
+    app.detector = None
     home_preset(app)
 
 def start_camera(app: App):
@@ -132,3 +133,15 @@ def start_camera(app: App):
 
 def start_weight_reader(app: App):
     app.weight_reader = OcrWeightReader()
+
+def set_weight(app: App, weight):
+    if app.session.state == SessionState.WAITING_FOR_WEIGHT:
+        app.session.set_weight(weight)
+
+def save_workout(app: App, post_workout_preset):
+    if app.user != None:
+        try:
+            app.workout_service.save_workout(app.user, app.session.report())
+            post_workout_preset(app, True, "Workout saved.")
+        except any as e:
+            post_workout_preset(app, True, str(e) + "   ")

@@ -4,6 +4,7 @@ from planning import PlanEntry, PlannedRest
 from PIL import Image, ImageQt
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtCore import Qt
+import cv2
 
 def menu(element_func, data, elements: list = []):
     menu = QGroupBox()
@@ -12,9 +13,10 @@ def menu(element_func, data, elements: list = []):
     elements.clear()
 
     for datum in data:
-        widget = element_func(*datum)
-        menu_layout.addWidget(widget)
-        elements.append(widget)
+        if data != None:
+            widget = element_func(*datum)
+            menu_layout.addWidget(widget)
+            elements.append(widget)
 
     menu_layout.addStretch()
 
@@ -26,7 +28,8 @@ def bucket_menu(widgets):
     bucket_menu.setLayout(menu_layout)
 
     for widget in widgets:
-        menu_layout.addWidget(widget)
+        if widget != None:
+            menu_layout.addWidget(widget)
 
     menu_layout.addStretch()
 
@@ -118,6 +121,18 @@ def plan_entry_block(entry: PlanEntry, delete_callback, delete_callback_args, mo
             layout.addWidget(move_button)
     return block
 
+def plan_entry_block_overwrite(block, entry):
+    dummy_block = plan_entry_block(entry, None, None, None, None)
+    from_layout = dummy_block.layout()
+    to_layout = block.layout()
+    while to_layout.count() > 0:
+        item = to_layout.takeAt(0)
+        if item.widget():
+            item.widget().deleteLater()
+    while from_layout.count() > 0:
+        item = from_layout.takeAt(0)
+        to_layout.addItem(item)
+
 def available_exercise_block(exercise, select_callback, select_args):
     block = QGroupBox()
     layout = QHBoxLayout()
@@ -146,12 +161,25 @@ def selection_list(options):
     list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
     return list
 
-def camera_feed(frame: Image):
+def camera_feed(frame):
     feed = QLabel()
-    qimage = ImageQt.ImageQt(frame)
+    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    qimage = ImageQt.ImageQt(image)
     qimage = QImage(qimage)
     qimage.flip(Qt.Orientation.Horizontal)
     pixmap = QPixmap()
     pixmap.convertFromImage(qimage)
     feed.setPixmap(pixmap)
     return feed
+
+def camera_feed_overwrite(feed, frame):
+    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    qimage = ImageQt.ImageQt(image)
+    qimage = QImage(qimage)
+    qimage.flip(Qt.Orientation.Horizontal)
+    pixmap = QPixmap()
+    pixmap.convertFromImage(qimage)
+    feed.setPixmap(pixmap)
+
+def label(text):
+    return QLabel(text)

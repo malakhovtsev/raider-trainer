@@ -6,6 +6,7 @@ from planning import WorkoutPlan
 from session import WorkoutSession
 from cv2 import VideoCapture
 from webcam.weight_reader import OcrWeightReader
+from webcam import PoseRepDetector
 
 EXERCISE_IDS = ["pushup", "biceps_curl"] # stand-in
 
@@ -19,6 +20,7 @@ class App:
     camera: VideoCapture
     camera_index: int
     weight_reader: OcrWeightReader
+    detector: PoseRepDetector
 
     def __init__(self):
         self.user = None
@@ -32,3 +34,4 @@ class App:
         self.camera = None
         self.camera_index = 0
         self.weight_reader = None
+        self.detector = None
