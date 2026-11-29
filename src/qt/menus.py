@@ -1,7 +1,7 @@
 
 from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget
 from planning import PlanEntry, PlannedRest
-from workouts import Entry, RestPeriod
+from workouts import Entry, RestPeriod, Workout
 from PIL import Image, ImageQt
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtCore import Qt
@@ -142,17 +142,38 @@ def performance_entry_block(entry: dict, _ = None):
         layout.addWidget(description_label)
     return block
 
-def plan_entry_block_overwrite(block, entry):
-    dummy_block = plan_entry_block(entry, None, None, None, None)
-    from_layout = dummy_block.layout()
-    to_layout = block.layout()
-    while to_layout.count() > 0:
-        item = to_layout.takeAt(0)
-        if item.widget():
-            item.widget().deleteLater()
-    while from_layout.count() > 0:
-        item = from_layout.takeAt(0)
-        to_layout.addItem(item)
+def workout_header_block(workout: Workout, view_callback):
+    block = QGroupBox()
+    layout = QHBoxLayout()
+    block.setLayout(layout)
+    id_label = QLabel(str(workout.id))
+    completed_label = QLabel(str(workout.completed_at))
+    view_button = QPushButton("View")
+    view_button.clicked.connect(lambda: view_callback(workout))
+    layout.addWidget(id_label)
+    layout.addStretch()
+    layout.addWidget(completed_label)
+    layout.addWidget(view_button)
+    return block
+
+def workout_entry_block(entry: Entry, _ = None):
+    block = QGroupBox()
+    layout = QHBoxLayout()
+    block.setLayout(layout)
+    if isinstance(entry, RestPeriod):
+        name_label = QLabel("Rest")
+        description_label = QLabel(f"{entry.duration} s")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(description_label)
+    else:
+        name_label = QLabel(entry.name)
+        performance = entry.reps_complete / (entry.reps_complete + entry.reps_failed)
+        description_label = QLabel(f"({entry.weight} lb) {entry.reps_complete} done, {entry.reps_failed} missed | {performance:.1f} %")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(description_label)
+    return block
 
 def available_exercise_block(exercise, select_callback, select_args):
     block = QGroupBox()

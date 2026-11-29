@@ -141,7 +141,23 @@ def set_weight(app: App, weight):
 def save_workout(app: App, post_workout_preset):
     if app.user != None:
         try:
-            app.workout_service.save_workout(app.user, app.session.report())
+            app.workout_service.save_workout(app.user.username, app.session.report())
             post_workout_preset(app, True, "Workout saved.")
         except any as e:
             post_workout_preset(app, True, str(e) + "   ")
+
+def import_performance_report(app: App, preset, *preset_arg):
+    dialog = QFileDialog()
+    dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
+    (q_url, ok) = dialog.getOpenFileUrl()
+    if not q_url.isValid():
+        return
+    try:
+        app.workout_service.import_report_file(app.user.username, q_url.path())
+        preset(*preset_arg)
+    except Exception as e:
+        preset(*preset_arg, str(e))
+
+def delete_workout(app: App, preset, workout_id):
+    app.workout_service.delete_workout(app.user.username, workout_id)
+    preset(app, None)

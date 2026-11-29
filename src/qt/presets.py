@@ -1,5 +1,5 @@
 
-from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, performance_entry_block
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, performance_entry_block, workout_header_block, workout_entry_block
 from .app import App
 from . import session
 from planning import InvalidPlanError
@@ -25,7 +25,7 @@ def home_preset(app: App):
         screen.contents([
             menu(button, [
                 ("Start Workout", workout_quick_preset, app),
-                ("Saved Workouts", None, None),
+                ("Saved Workouts", saved_workout_preset, app),
                 ("Log In", login_preset, app)
             ])
         ])
@@ -434,3 +434,37 @@ def post_workout_preset(app: App, easy_choice = None, alt_prompt = ""):
             home_button
         ])
     ])
+
+def saved_workout_preset(app: App, workout = None, prompt = ""):
+    screen = app.screen
+    screen.title("Saved Workouts")
+    screen.prompt(prompt)
+
+    def view_workout(workout):
+        saved_workout_preset(app, workout)
+
+    workouts = app.workout_service.list_workouts(app.user.username)
+    wk = []
+    for user_workout in workouts:
+        wk.append((user_workout, view_workout))
+    
+    if workout == None:
+        screen.contents([
+            menu(workout_header_block, wk),
+            menu(button, [
+                ("Return Home", home_preset, app),
+                ("Import Performance Report", session.import_performance_report, saved_workout_preset, workout)
+            ])
+        ])
+    else:
+        performance = []
+        for entry in workout.entries:
+            performance.append((entry, None))
+        screen.contents([
+            menu(workout_entry_block, performance),
+            menu(button, [
+                ("Return Home", home_preset, app),
+                ("Back to List", saved_workout_preset, app),
+                ("Delete Workout", session.delete_workout, app, saved_workout_preset, workout.id),
+            ])
+        ])
