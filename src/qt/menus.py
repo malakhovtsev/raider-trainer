@@ -1,6 +1,7 @@
 
 from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget
 from planning import PlanEntry, PlannedRest
+from workouts import Entry, RestPeriod
 from PIL import Image, ImageQt
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtCore import Qt
@@ -119,6 +120,26 @@ def plan_entry_block(entry: PlanEntry, delete_callback, delete_callback_args, mo
             move_button = QPushButton("Move")
             move_button.clicked.connect(lambda: move_callback(*move_callback_args))
             layout.addWidget(move_button)
+    return block
+
+def performance_entry_block(entry: dict, _ = None):
+    block = QGroupBox()
+    layout = QHBoxLayout()
+    block.setLayout(layout)
+
+    if entry["name"] == "rest_period":
+        name_label = QLabel("Rest")
+        description_label = QLabel(f"{entry["duration"]} s")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(description_label)
+    else:
+        name_label = QLabel(entry["name"])
+        performance = entry["reps_complete"] / (entry["reps_complete"] + entry["reps_failed"])
+        description_label = QLabel(f"({entry["weight"]} lb) {entry["reps_complete"]} done, {entry["reps_failed"]} missed | {performance:.1f} %")
+        layout.addWidget(name_label)
+        layout.addStretch()
+        layout.addWidget(description_label)
     return block
 
 def plan_entry_block_overwrite(block, entry):

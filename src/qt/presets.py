@@ -1,5 +1,5 @@
 
-from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, plan_entry_block_overwrite
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, performance_entry_block
 from .app import App
 from . import session
 from planning import InvalidPlanError
@@ -357,11 +357,6 @@ def workout_session_preset(app: App):
         accept_weight_button.setVisible(session_waiting_for_weight)
 
         session_in_set = app.session.state == SessionState.IN_SET
-        skip_set_button.setVisible(session_in_set)
-        reps_label.setVisible(session_in_set)
-
-        if session_in_set and app.session.reps_left == 0:
-            app.session.end_set()
 
         session_rest = app.session.state == SessionState.RESTING
         rest_remaining_label.setText(f"{app.session.rest_seconds_left:.0f} seconds remaining")
@@ -378,13 +373,22 @@ def workout_session_preset(app: App):
         workout_complete_label.setVisible(session_finished)
         end_workout_button.setVisible(session_finished)
 
+        skip_set_button.setVisible(session_in_set)
+        reps_label.setVisible(session_in_set)
+
         if session_in_set:
             if app.detector == None:
                 app.detector = PoseRepDetector(app.session.current.name)
             else:
                 for full in app.detector.process(camera_frame):
-                    app.session.record_rep(full)
+                    if app.session.reps_left > 0:
+                        app.session.record_rep(full)
                 camera_frame = app.detector.annotated_frame
+
+        if session_in_set and app.session.reps_left == 0:
+            app.session.end_set()
+
+        reps_label.setText(f"{app.session.reps_left} reps remaining")
 
         # plan_entry_block_overwrite(set_block, app.session.current)
         camera_feed_overwrite(feed, camera_frame)
@@ -392,7 +396,7 @@ def workout_session_preset(app: App):
     update_screen()
     screen.update(update_screen)
 
-def post_workout_preset(app, easy_choice = None, alt_prompt = ""):
+def post_workout_preset(app: App, easy_choice = None, alt_prompt = ""):
     screen = app.screen
     screen.clear()
 
@@ -415,11 +419,16 @@ def post_workout_preset(app, easy_choice = None, alt_prompt = ""):
     if alt_prompt != "":
         screen.prompt(alt_prompt)
 
+    performance_blocks = []
+    for entry in app.session.report():
+        performance_blocks.append((entry, None))
+
     save_workout_button = button("Save Workout", session.save_workout, app, post_workout_preset)
     save_workout_button.setVisible(app.user != None)
     home_button = button("Return Home", session.cancel_workout, app, home_preset)
 
     screen.contents([
+        menu(performance_entry_block, performance_blocks),
         bucket_menu([
             save_workout_button,
             home_button
