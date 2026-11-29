@@ -6,6 +6,7 @@ from session import WorkoutSession, SessionState
 from cv2 import VideoCapture
 from webcam.weight_reader import OcrWeightReader
 from json import JSONEncoder
+from terminal.webcam_set import _BackgroundOcr
 
 def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
@@ -144,7 +145,7 @@ def save_workout(app: App, post_workout_preset):
         try:
             app.workout_service.save_workout(app.user.username, app.session.report())
             post_workout_preset(app, True, "Workout saved.")
-        except any as e:
+        except Exception as e:
             post_workout_preset(app, True, str(e) + "   ")
 
 def export_performance_report(app: App, post_workout_preset):
@@ -158,7 +159,7 @@ def export_performance_report(app: App, post_workout_preset):
         encoder = JSONEncoder()
         export_file.write(encoder.encode(app.session.report()))
         post_workout_preset(app, True, f"Report saved to {q_url.path()}")
-    except any as e:
+    except Exception as e:
         post_workout_preset(app, True, str(e) + " ")
 
 def import_performance_report(app: App, preset):

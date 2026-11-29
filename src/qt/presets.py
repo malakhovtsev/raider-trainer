@@ -8,6 +8,7 @@ import math
 from webcam import PoseRepDetector
 import cv2
 from terminal import tutorials
+from terminal.webcam_set import _BackgroundOcr, _draw_readings
 
 def home_preset(app: App):
     screen = app.screen
@@ -325,16 +326,31 @@ def workout_session_preset(app: App):
     instructions_has_image = False
 
     feed_visible = True
+    reading_weight = False
+    ocr = None
 
     weight_spinner = spinner("Weight: ", " lb", 1, 1)
+
     def detect_weight():
-        weight = app.weight_reader.read_weight(camera_frame)
-        if weight != None:
-            weight_spinner.setValue(weight)
+        nonlocal ocr
+        nonlocal reading_weight
+        reading_weight = True
+        ocr = _BackgroundOcr(app.weight_reader)
+
+    def cancel_detect_weight():
+        nonlocal ocr
+        nonlocal reading_weight
+        reading_weight = False
+        if ocr != None:
+            ocr.stop()
+        ocr = None
+            
     def accept_weight():
         session.set_weight(app, weight_spinner.value())
+
     accept_weight_button = button("Set Weight", accept_weight)
-    detect_weight_button = button("Read Weight", detect_weight)
+    detect_weight_button = button("Detect Weight", detect_weight)
+    cancel_detect_weight_button = button("Cancel Detect", cancel_detect_weight)
 
     skip_set_button = button("Skip Set", app.session.skip)
     reps_label = label(f"{app.session.reps_left} reps remaining")
@@ -355,6 +371,7 @@ def workout_session_preset(app: App):
             weight_spinner,
             accept_weight_button,
             detect_weight_button,
+            cancel_detect_weight_button,
             reps_label,
             skip_set_button,
             rest_remaining_label,
@@ -368,13 +385,18 @@ def workout_session_preset(app: App):
         nonlocal instructions_image_set
         nonlocal instructions_has_image
         nonlocal feed_visible
+        nonlocal reading_weight
+        nonlocal ocr
 
         ok, camera_frame = app.camera.read()
-        camera_frame = cv2.flip(camera_frame, 1)
+
+        if not reading_weight:
+            camera_frame = cv2.flip(camera_frame, 1)
 
         session_waiting_for_weight = app.session.state == SessionState.WAITING_FOR_WEIGHT
         weight_spinner.setVisible(session_waiting_for_weight)
-        detect_weight_button.setVisible(session_waiting_for_weight)
+        detect_weight_button.setVisible(session_waiting_for_weight and not reading_weight)
+        cancel_detect_weight_button.setVisible(session_waiting_for_weight and reading_weight)
         accept_weight_button.setVisible(session_waiting_for_weight)
 
         if session_waiting_for_weight and not instructions_image_set:
@@ -385,6 +407,16 @@ def workout_session_preset(app: App):
             instructions_image_set = True
         if not session_waiting_for_weight:
             instructions_image_set = False
+            reading_weight = False
+
+        if session_waiting_for_weight and reading_weight:
+            ocr.give(camera_frame)
+            _draw_readings(camera_frame, ocr.readings)
+            weight = ocr.confirmed_weight(set())
+            if weight != None:
+                weight_spinner.setValue(weight)
+                reading_weight = False
+                ocr.stop()
 
         session_in_set = app.session.state == SessionState.IN_SET
 
@@ -426,10 +458,10 @@ def workout_session_preset(app: App):
         instructions_image.setVisible(not feed_visible)
         feed.setVisible(feed_visible)
 
-        if instructions_has_image and session_waiting_for_weight:
+        if instructions_has_image and session_waiting_for_weight and not reading_weight:
             feed.setVisible(False)
             feed_visible = False
-        if session_in_set:
+        if session_in_set or reading_weight:
             instructions_image.setVisible(False)
             feed_visible = True
 
