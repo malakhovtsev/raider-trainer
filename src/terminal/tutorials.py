@@ -6,6 +6,7 @@ TUTORIALS_DIR = Path(__file__).parents[2] / "docs" / "images" / "exercises-tutor
 TUTORIAL_IMAGES = {
     "pushup": TUTORIALS_DIR / "pushup.png",
     "biceps_curl": TUTORIALS_DIR / "bicep_curl.png",
+    "lateral_raise": TUTORIALS_DIR / "lateral_raise.png"
 }
 
 def tutorial_image(exercise_id: str) -> Path | None:
