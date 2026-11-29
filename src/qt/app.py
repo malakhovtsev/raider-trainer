@@ -8,7 +8,7 @@ from cv2 import VideoCapture
 from webcam.weight_reader import OcrWeightReader
 from webcam import PoseRepDetector
 
-EXERCISE_IDS = ["pushup", "biceps_curl"] # stand-in
+from terminal.home_menu import EXERCISE_IDS
 
 class App:
     user: User
