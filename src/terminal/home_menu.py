@@ -10,7 +10,7 @@ from .saved_workouts_menu import SavedWorkoutsMenu
 from .session_runner import SessionRunner
 
 # stand-in for the exercise library until it's in main; the app will pass the library's ids
-EXERCISE_IDS = ("pushup", "biceps_curl")
+EXERCISE_IDS = ("pushup", "biceps_curl", "lateral_raise")
 
 class HomeMenu(Menu):
     """The homescreen, where the app starts. Everyone starts as a guest (user is None).
