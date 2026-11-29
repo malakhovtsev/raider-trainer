@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import QFileDialog
 from session import WorkoutSession, SessionState
 from cv2 import VideoCapture
 from webcam.weight_reader import OcrWeightReader
+from json import JSONEncoder
 
 def login(app: App, login_preset, get_username, get_password, home_preset, admin_preset):
     username = get_username()
@@ -146,7 +147,21 @@ def save_workout(app: App, post_workout_preset):
         except any as e:
             post_workout_preset(app, True, str(e) + "   ")
 
-def import_performance_report(app: App, preset, *preset_arg):
+def export_performance_report(app: App, post_workout_preset):
+    dialog = QFileDialog()
+    dialog.setFileMode(QFileDialog.FileMode.AnyFile)
+    (q_url, ok) = dialog.getSaveFileUrl()
+    if not q_url.isValid():
+        return
+    try:
+        export_file = open(q_url.path(), "w")
+        encoder = JSONEncoder()
+        export_file.write(encoder.encode(app.session.report()))
+        post_workout_preset(app, True, f"Report saved to {q_url.path()}")
+    except any as e:
+        post_workout_preset(app, True, str(e) + " ")
+
+def import_performance_report(app: App, preset):
     dialog = QFileDialog()
     dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
     (q_url, ok) = dialog.getOpenFileUrl()
@@ -154,9 +169,9 @@ def import_performance_report(app: App, preset, *preset_arg):
         return
     try:
         app.workout_service.import_report_file(app.user.username, q_url.path())
-        preset(*preset_arg)
+        preset(app)
     except Exception as e:
-        preset(*preset_arg, str(e))
+        preset(app, None, str(e))
 
 def delete_workout(app: App, preset, workout_id):
     app.workout_service.delete_workout(app.user.username, workout_id)

@@ -425,12 +425,14 @@ def post_workout_preset(app: App, easy_choice = None, alt_prompt = ""):
 
     save_workout_button = button("Save Workout", session.save_workout, app, post_workout_preset)
     save_workout_button.setVisible(app.user != None)
+    export_performance_report_button = button("Export Performance Report", session.export_performance_report, app, post_workout_preset)
     home_button = button("Return Home", session.cancel_workout, app, home_preset)
 
     screen.contents([
         menu(performance_entry_block, performance_blocks),
         bucket_menu([
             save_workout_button,
+            export_performance_report_button,
             home_button
         ])
     ])
@@ -453,7 +455,7 @@ def saved_workout_preset(app: App, workout = None, prompt = ""):
             menu(workout_header_block, wk),
             menu(button, [
                 ("Return Home", home_preset, app),
-                ("Import Performance Report", session.import_performance_report, saved_workout_preset, workout)
+                ("Import Performance Report", session.import_performance_report, app, saved_workout_preset)
             ])
         ])
     else:
@@ -463,7 +465,6 @@ def saved_workout_preset(app: App, workout = None, prompt = ""):
         screen.contents([
             menu(workout_entry_block, performance),
             menu(button, [
-                ("Return Home", home_preset, app),
                 ("Back to List", saved_workout_preset, app),
                 ("Delete Workout", session.delete_workout, app, saved_workout_preset, workout.id),
             ])
