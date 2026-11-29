@@ -128,7 +128,7 @@ def cancel_workout(app: App, home_preset):
 
 def start_camera(app: App):
     app.camera = VideoCapture(app.camera_index)
-    if not app.camera.isOpened() and app.camera_index == 0:
+    if not app.camera.isOpened() and app.camera_index != 0:
         app.camera_index = 0
         app.camera = VideoCapture(0)
 

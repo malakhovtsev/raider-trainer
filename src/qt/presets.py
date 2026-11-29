@@ -267,39 +267,46 @@ def workout_loading_preset(app: App, prompt = "", load = False):
     for index, entry in enumerate(app.plan.entries):
         plan_entries.append((entry, None, None, None, None))
 
+    def retry_open_camera():
+        session.start_camera(app)
+
+    retry_open_camera_button = button("Retry Open Camera", retry_open_camera)
+    retry_open_camera_button.setVisible(False)
+
     screen.contents([
         menu(plan_entry_block, plan_entries),
-        menu(button, [
-            ("Cancel", session.cancel_workout, app, home_preset)
+        bucket_menu([
+            button("Cancel", session.cancel_workout, app, home_preset),
+            retry_open_camera_button
         ])
     ])
 
-    while load:
+    def update_load():
         if app.camera == None:
             screen.prompt("Starting camera...")
             session.start_camera(app)
             screen.prompt("Started camera.")
-            break
+            return
 
         if not app.camera.isOpened():
             screen.prompt("Couldn't open camera.")
-            app.camera = None
-            break
+            retry_open_camera_button.setVisible(True)
+            return
 
         if app.weight_reader == None:
             screen.prompt("Starting weight reader...")
             session.start_weight_reader(app)
             screen.prompt("Started weight reader.")
-            break
+            return
 
         if app.session == None:
             session.start_workout_session(app)
-            break
+            return
 
         workout_session_preset(app)
         return
 
-    screen.update(workout_loading_preset, (app, prompt, True))
+    screen.update(update_load)
 
 def workout_session_preset(app: App):
     screen = app.screen
@@ -476,6 +483,7 @@ def saved_workout_preset(app: App, workout = None, prompt = ""):
     screen = app.screen
     screen.title("Saved Workouts")
     screen.prompt(prompt)
+    screen.clear()
 
     def view_workout(workout):
         saved_workout_preset(app, workout)
