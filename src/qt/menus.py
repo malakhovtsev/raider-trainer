@@ -208,7 +208,6 @@ def camera_feed(frame):
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     qimage = ImageQt.ImageQt(image)
     qimage = QImage(qimage)
-    qimage.flip(Qt.Orientation.Horizontal)
     pixmap = QPixmap()
     pixmap.convertFromImage(qimage)
     feed.setPixmap(pixmap)
@@ -218,10 +217,24 @@ def camera_feed_overwrite(feed, frame):
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     qimage = ImageQt.ImageQt(image)
     qimage = QImage(qimage)
-    qimage.flip(Qt.Orientation.Horizontal)
     pixmap = QPixmap()
     pixmap.convertFromImage(qimage)
     feed.setPixmap(pixmap)
+
+def image_display(image_path = None):
+    display = QLabel()
+    if image_path != None:
+        image_display_overwrite(display, image_path)
+    return display
+
+def image_display_overwrite(display, image_path):
+    image = Image.open(image_path, "r")
+    image = image.resize((400, 300))
+    qimage = ImageQt.ImageQt(image)
+    qimage = QImage(qimage)
+    pixmap = QPixmap()
+    pixmap.convertFromImage(qimage)
+    display.setPixmap(pixmap)
 
 def label(text):
     return QLabel(text)

@@ -1,11 +1,13 @@
 
-from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, performance_entry_block, workout_header_block, workout_entry_block
+from .menus import menu, bucket_menu, button, line_edit, user_block, plan_entry_block, available_exercise_block, spinner, selection_list, camera_feed, label, camera_feed_overwrite, performance_entry_block, workout_header_block, workout_entry_block, image_display, image_display_overwrite
 from .app import App
 from . import session
 from planning import InvalidPlanError
 from session import SessionState
 import math
 from webcam import PoseRepDetector
+import cv2
+from terminal import tutorials
 
 def home_preset(app: App):
     screen = app.screen
@@ -310,6 +312,13 @@ def workout_session_preset(app: App):
     ok, camera_frame = app.camera.read()
     feed = camera_feed(camera_frame)
 
+    instructions_image = image_display()
+    instructions_image.setVisible(False)
+    instructions_image_set = False
+    instructions_has_image = False
+
+    feed_visible = True
+
     weight_spinner = spinner("Weight: ", " lb", 1, 1)
     def detect_weight():
         weight = app.weight_reader.read_weight(camera_frame)
@@ -331,13 +340,14 @@ def workout_session_preset(app: App):
 
     screen.contents([
         bucket_menu([
-            feed
+            feed,
+            instructions_image
         ]),
         bucket_menu([
+            *set_blocks,
             weight_spinner,
             accept_weight_button,
             detect_weight_button,
-            *set_blocks,
             reps_label,
             skip_set_button,
             rest_remaining_label,
@@ -348,13 +358,26 @@ def workout_session_preset(app: App):
     ])
 
     def update_screen():
+        nonlocal instructions_image_set
+        nonlocal instructions_has_image
+        nonlocal feed_visible
 
         ok, camera_frame = app.camera.read()
+        camera_frame = cv2.flip(camera_frame, 1)
 
         session_waiting_for_weight = app.session.state == SessionState.WAITING_FOR_WEIGHT
         weight_spinner.setVisible(session_waiting_for_weight)
         detect_weight_button.setVisible(session_waiting_for_weight)
         accept_weight_button.setVisible(session_waiting_for_weight)
+
+        if session_waiting_for_weight and not instructions_image_set:
+            tutorial_path = tutorials.tutorial_image(app.session.current.name)
+            instructions_has_image = tutorial_path != None
+            if instructions_has_image:
+                image_display_overwrite(instructions_image, tutorial_path)
+            instructions_image_set = True
+        if not session_waiting_for_weight:
+            instructions_image_set = False
 
         session_in_set = app.session.state == SessionState.IN_SET
 
@@ -367,7 +390,7 @@ def workout_session_preset(app: App):
             app.session.end_rest()
 
         for i in range(2, len(app.plan.entries) + 2):
-            set_blocks[i].setVisible(app.session.index == i - 2 and (session_in_set or session_rest))
+            set_blocks[i].setVisible(app.session.index == i - 2 and (session_in_set or session_rest or session_waiting_for_weight))
         
         session_finished = app.session.state == SessionState.FINISHED
         workout_complete_label.setVisible(session_finished)
@@ -384,6 +407,7 @@ def workout_session_preset(app: App):
                     if app.session.reps_left > 0:
                         app.session.record_rep(full)
                 camera_frame = app.detector.annotated_frame
+                
 
         if session_in_set and app.session.reps_left == 0:
             app.session.end_set()
@@ -391,6 +415,17 @@ def workout_session_preset(app: App):
         reps_label.setText(f"{app.session.reps_left} reps remaining")
 
         # plan_entry_block_overwrite(set_block, app.session.current)
+
+        instructions_image.setVisible(not feed_visible)
+        feed.setVisible(feed_visible)
+
+        if instructions_has_image and session_waiting_for_weight:
+            feed.setVisible(False)
+            feed_visible = False
+        if session_in_set:
+            instructions_image.setVisible(False)
+            feed_visible = True
+
         camera_feed_overwrite(feed, camera_frame)
 
     update_screen()
