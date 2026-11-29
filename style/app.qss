@@ -1,0 +1,50 @@
+QWidget {
+    background-color: #cdd;
+}
+
+QGroupBox {
+    background-color: #f0f;
+}
+
+QGroupBox * {
+    color: #fff;
+    background-color: #f0f;
+}
+
+QGroupBox QGroupBox QGroupBox QGroupBox {
+    color: #000;
+    background-color: #fff;
+}
+
+QGroupBox QGroupBox QGroupBox QGroupBox QLabel {
+    color: #000;
+    background-color: #fff;
+}
+
+QPushButton {
+    padding: 10px;
+    border: #000;
+    background-color: #e00;
+}
+
+QSpinBox {
+    color: #000;
+    background-color: #fff;
+}
+
+QLineEdit {
+    color: #000;
+    background-color: #fff;
+}
+
+QListView {
+    color: #000;
+    background-color: #fff;
+}
+
+* {
+    color: #000;
+    margin: 0;
+    padding: 0;
+    border-radius: 10px;
+}

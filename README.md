@@ -43,3 +43,11 @@ On Linux, if the setup or the camera window fails on a minimal install, add the 
 The first webcam workout downloads the OCR models, so it needs an internet connection once.
 
 If you're using a python linter or syntax completion tool, you'll have to update the interpreter path to be `.venv/bin/python` so that it can see the installed packages.
+
+## Running the App
+
+To run the app, open a shell in the `src` directory and execute the command:
+
+```
+python -m qt.gui
+```
