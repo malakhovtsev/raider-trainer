@@ -1,0 +1,6 @@
+#!/bin/sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+# easyocr installs a window-less OpenCV that would break the camera window; keep the normal one
+.venv/bin/pip uninstall -y opencv-python-headless
+.venv/bin/pip install --force-reinstall --no-deps opencv-python

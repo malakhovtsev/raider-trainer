@@ -26,10 +26,16 @@ Flowchart/diagram of planned architecture of the app
 
 The setup scripts create a python virtual environment to install the dependencies for this project into.
 
-On Linux and Mac:
+On Linux:
 
 ```
-setup/linux_mac
+setup/linux
+```
+
+On MacOS:
+
+```
+setup/mac
 ```
 
 On Windows:
@@ -44,10 +50,46 @@ The first webcam workout downloads the OCR models, so it needs an internet conne
 
 If you're using a python linter or syntax completion tool, you'll have to update the interpreter path to be `.venv/bin/python` so that it can see the installed packages.
 
-## Running the App
+## Running the App (with GUI)
 
-To run the app, open a shell in the `src` directory and execute the command:
+The run scripts contain the commands needed to run the app with GUI in the virtual environment.
+
+On Linux:
 
 ```
+run/linux
+```
+
+On MacOS:
+
+```
+run/mac
+```
+
+On Windows:
+
+```
+run/windows
+```
+
+Alternatively, you can enter the virtual environment yourself and run:
+
+```
+cd src
 python -m qt.gui
+```
+
+## Running the App (with CLI)
+
+To run the app with CLI instead of GUI, add `_terminal` to the end of the script from `run/` or enter the virtual environment and run:
+
+```
+cd src
+python -m terminal.cli
+```
+
+```
+run/linux_terminal
+run/mac_terminal
+run/windows_terminal
 ```
