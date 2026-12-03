@@ -217,7 +217,7 @@ def workout_plan_add_preset(app: App):
         plan_entries.append((entry, None, None, None, None))
 
     exercise_selection_list = selection_list(app.plan.exercise_ids)
-    reps_spinner = spinner("Reps: ", " reps", 15, 5)
+    reps_spinner = spinner("Reps: ", " reps", 10, 5, 100)
 
     def get_selected_exercise():
         item = exercise_selection_list.currentItem()
@@ -246,7 +246,7 @@ def workout_plan_rest_preset(app: App):
     for index, entry in enumerate(app.plan.entries):
         plan_entries.append((entry, None, None, None, None))
 
-    rest_duration_spinner = spinner("Duration: ", " seconds", 30, 15)
+    rest_duration_spinner = spinner("Duration: ", " seconds", 30, 15, 600)
 
     screen.contents([
         menu(plan_entry_block, plan_entries),
@@ -336,7 +336,7 @@ def workout_session_preset(app: App):
     reps_complete = 0
     reps_missed = 0
 
-    weight_spinner = spinner("Weight: ", " lb", 1, 1)
+    weight_spinner = spinner("Weight: ", " lb", 10, 5, 30)
 
     def detect_weight():
         nonlocal ocr

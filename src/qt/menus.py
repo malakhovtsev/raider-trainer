@@ -196,11 +196,11 @@ def available_exercise_block(exercise, select_callback, select_args):
     layout.addWidget((select_button))
     return block
 
-def spinner(prefix, suffix, default, step):
+def spinner(prefix, suffix, default, step, max = 999):
     spinner = QSpinBox()
     spinner.setMinimum(0)
     spinner.setValue(default)
-    spinner.setMaximum(999)
+    spinner.setMaximum(max)
     spinner.setPrefix(prefix)
     spinner.setSuffix(suffix)
     spinner.setSingleStep(step)
