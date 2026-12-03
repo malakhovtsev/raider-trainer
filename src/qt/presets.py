@@ -332,6 +332,10 @@ def workout_session_preset(app: App):
     set_number = 1
     set_number_inc = True
 
+    reps_failed = 0
+    reps_complete = 0
+    reps_missed = 0
+
     weight_spinner = spinner("Weight: ", " lb", 1, 1)
 
     def detect_weight():
@@ -355,9 +359,18 @@ def workout_session_preset(app: App):
     detect_weight_button = button("Detect Weight", detect_weight)
     cancel_detect_weight_button = button("Cancel Detect", cancel_detect_weight)
 
+    def skip_set():
+        nonlocal reps_missed
+        reps_missed = app.session.reps_left
+        app.session.skip()
+
     set_x_label = label(f"Set {set_number}")
-    skip_set_button = button("Skip Set", app.session.skip)
+    skip_set_button = button("Skip Set", skip_set)
     reps_label = label(f"{app.session.reps_left} reps remaining")
+
+    reps_complete_label = label("reps complete")
+    reps_failed_label = label("reps failed")
+    reps_skipped_label = label("reps skipped")
 
     rest_remaining_label = label("")
     skip_rest_button = button("Skip Rest", app.session.skip)
@@ -378,6 +391,9 @@ def workout_session_preset(app: App):
             detect_weight_button,
             cancel_detect_weight_button,
             reps_label,
+            reps_complete_label,
+            reps_failed_label,
+            reps_skipped_label,
             skip_set_button,
             rest_remaining_label,
             skip_rest_button,
@@ -394,6 +410,9 @@ def workout_session_preset(app: App):
         nonlocal ocr
         nonlocal set_number
         nonlocal set_number_inc
+        nonlocal reps_failed
+        nonlocal reps_complete
+        nonlocal reps_missed
 
         ok, camera_frame = app.camera.read()
 
@@ -429,6 +448,9 @@ def workout_session_preset(app: App):
             set_number_inc = True
             set_number = set_number + 1
             set_x_label.setText(f"Set {set_number}")
+            reps_missed = 0
+            reps_failed = 0
+            reps_complete = 0
 
         session_in_set = app.session.state == SessionState.IN_SET
 
@@ -450,6 +472,9 @@ def workout_session_preset(app: App):
 
         skip_set_button.setVisible(session_in_set)
         reps_label.setVisible(session_in_set)
+        reps_complete_label.setVisible(session_in_set or session_rest)
+        reps_failed_label.setVisible(session_in_set or session_rest)
+        reps_skipped_label.setVisible(session_rest)
 
         if session_in_set:
             if app.detector == None:
@@ -458,6 +483,10 @@ def workout_session_preset(app: App):
                 for full in app.detector.process(camera_frame):
                     if app.session.reps_left > 0:
                         app.session.record_rep(full)
+                        if full:
+                            reps_complete = reps_complete + 1
+                        else:
+                            reps_failed = reps_failed + 1
                 camera_frame = app.detector.annotated_frame
                 
 
@@ -468,6 +497,9 @@ def workout_session_preset(app: App):
             set_number_inc = False
 
         reps_label.setText(f"{app.session.reps_left} reps remaining")
+        reps_complete_label.setText(f"{reps_complete} reps completed")
+        reps_failed_label.setText(f"{reps_failed} reps failed")
+        reps_skipped_label.setText(f"{reps_missed} reps skipped")
 
         # plan_entry_block_overwrite(set_block, app.session.current)
 
