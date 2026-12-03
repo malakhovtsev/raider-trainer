@@ -1,5 +1,5 @@
 
-from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget
+from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QListWidget, QScrollArea
 from planning import PlanEntry, PlannedRest
 from workouts import Entry, RestPeriod, Workout
 from PIL import Image, ImageQt
@@ -9,6 +9,7 @@ from datetime import timedelta, datetime
 import cv2
 
 def menu(element_func, data, elements: list = []):
+    scroll_area = QScrollArea()
     menu = QGroupBox()
     menu_layout = QVBoxLayout()
     menu.setLayout(menu_layout)
@@ -21,8 +22,11 @@ def menu(element_func, data, elements: list = []):
             elements.append(widget)
 
     menu_layout.addStretch()
+    menu.setMinimumSize(menu.width() - 20, 60 * len(elements))
 
-    return menu
+    scroll_area.setWidget(menu)
+    scroll_area.setWidgetResizable(False)
+    return scroll_area
 
 def bucket_menu(widgets):
     bucket_menu = QGroupBox()
