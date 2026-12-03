@@ -561,9 +561,9 @@ def post_workout_preset(app: App, easy_choice = None, alt_prompt = ""):
 
 def saved_workout_preset(app: App, workout = None, prompt = ""):
     screen = app.screen
+    screen.clear()
     screen.title("Saved Workouts")
     screen.prompt(prompt)
-    screen.clear()
 
     def view_workout(workout):
         saved_workout_preset(app, workout)

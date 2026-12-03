@@ -5,6 +5,7 @@ from workouts import Entry, RestPeriod, Workout
 from PIL import Image, ImageQt
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtCore import Qt
+from datetime import timedelta, datetime
 import cv2
 
 def menu(element_func, data, elements: list = []):
@@ -148,10 +149,14 @@ def workout_header_block(workout: Workout, view_callback):
     block.setLayout(layout)
     id_label = QLabel(str(workout.id))
     completed_label = QLabel(str(workout.completed_at))
+    weekday_label = QLabel(workout.completed_at.strftime("%A"))
     view_button = QPushButton("View")
     view_button.clicked.connect(lambda: view_callback(workout))
-    layout.addWidget(id_label)
+    if datetime.now() - workout.completed_at < timedelta(days=7):
+        layout.addWidget(weekday_label)
+    layout.addSpacing(40)
     layout.addStretch()
+    layout.addWidget(id_label)
     layout.addWidget(completed_label)
     layout.addWidget(view_button)
     return block
