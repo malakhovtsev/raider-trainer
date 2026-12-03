@@ -329,6 +329,9 @@ def workout_session_preset(app: App):
     reading_weight = False
     ocr = None
 
+    set_number = 1
+    set_number_inc = True
+
     weight_spinner = spinner("Weight: ", " lb", 1, 1)
 
     def detect_weight():
@@ -352,6 +355,7 @@ def workout_session_preset(app: App):
     detect_weight_button = button("Detect Weight", detect_weight)
     cancel_detect_weight_button = button("Cancel Detect", cancel_detect_weight)
 
+    set_x_label = label(f"Set {set_number}")
     skip_set_button = button("Skip Set", app.session.skip)
     reps_label = label(f"{app.session.reps_left} reps remaining")
 
@@ -367,6 +371,7 @@ def workout_session_preset(app: App):
             instructions_image
         ]),
         bucket_menu([
+            set_x_label,
             *set_blocks,
             weight_spinner,
             accept_weight_button,
@@ -387,6 +392,8 @@ def workout_session_preset(app: App):
         nonlocal feed_visible
         nonlocal reading_weight
         nonlocal ocr
+        nonlocal set_number
+        nonlocal set_number_inc
 
         ok, camera_frame = app.camera.read()
 
@@ -418,6 +425,11 @@ def workout_session_preset(app: App):
                 reading_weight = False
                 ocr.stop()
 
+        if session_waiting_for_weight and not set_number_inc:
+            set_number_inc = True
+            set_number = set_number + 1
+            set_x_label.setText(f"Set {set_number}")
+
         session_in_set = app.session.state == SessionState.IN_SET
 
         session_rest = app.session.state == SessionState.RESTING
@@ -432,6 +444,7 @@ def workout_session_preset(app: App):
             set_blocks[i].setVisible(app.session.index == i - 2 and (session_in_set or session_rest or session_waiting_for_weight))
         
         session_finished = app.session.state == SessionState.FINISHED
+        set_x_label.setVisible(not session_finished)
         workout_complete_label.setVisible(session_finished)
         end_workout_button.setVisible(session_finished)
 
@@ -450,6 +463,9 @@ def workout_session_preset(app: App):
 
         if session_in_set and app.session.reps_left == 0:
             app.session.end_set()
+
+        if session_in_set and set_number_inc:
+            set_number_inc = False
 
         reps_label.setText(f"{app.session.reps_left} reps remaining")
 
