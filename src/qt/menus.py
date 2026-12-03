@@ -215,6 +215,7 @@ def selection_list(options):
 def camera_feed(frame):
     feed = QLabel()
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    image.resize((400, 300))
     qimage = ImageQt.ImageQt(image)
     qimage = QImage(qimage)
     pixmap = QPixmap()
@@ -224,6 +225,7 @@ def camera_feed(frame):
 
 def camera_feed_overwrite(feed, frame):
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    image.resize((400, 300))
     qimage = ImageQt.ImageQt(image)
     qimage = QImage(qimage)
     pixmap = QPixmap()
