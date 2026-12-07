@@ -304,6 +304,23 @@ const REPORTS = [
             "Organize materials for the project demo.",
         ],
     },
+    {
+        week: "2026-11-30",
+        meetings: 1,
+        minutes: 60,
+        attendees: "12/3 – Andrii Malakhovtsev, Nathan Tuttle, Fern Badenhop (1 hour before the demo)",
+        completed: [
+            "Finished Qt version of the app.",
+            "Gave the final demo presentation of the Raider Trainer app.",
+            "Did general filling out of the SRS.",
+            "Adjusted Test IDs to Requirements IDs according to updated requirements.",
+        ],
+        planned: [
+            "Finish filling out the SRS.",
+            "Prepare the repository for a portfolio look by open-sourcing it, removing extra branches, moving website files to a single repository, and removing extra rogue GitHub issues.",
+            "Add executables of the app to GitHub releases.",
+        ],
+    },
 ];
 
 function makeElement(tag, className, text) {
