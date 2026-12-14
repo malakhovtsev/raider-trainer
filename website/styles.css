@@ -1,0 +1,452 @@
+:root {
+    --text: #23262b;
+    --muted: #61666d;
+    --background: #f4f5f6;
+    --surface: #ffffff;
+    --border: #dcdfe3;
+    --accent: #3457d5;
+    --accent-soft: #e6ebfb;
+    --max-width: 980px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--background);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+}
+
+.container {
+    width: min(calc(100% - 3rem), var(--max-width));
+    margin: 0 auto;
+}
+
+.site-header {
+    position: relative;
+    padding: 5.5rem 0 4.5rem;
+    color: #f5f6f8;
+    background:
+        linear-gradient(160deg, rgba(20, 22, 28, 0.93), rgba(43, 47, 56, 0.88)),
+        url("docs/images/lateral-raise-tutorial.png") center 25% / cover no-repeat;
+    background-attachment: fixed, fixed;
+}
+
+.eyebrow,
+.meta-label {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.site-header .eyebrow {
+    color: #a7b4e8;
+}
+
+.site-header h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    letter-spacing: -0.03em;
+}
+
+.site-header p {
+    max-width: 40rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.site-header .repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid rgba(245, 246, 248, 0.25);
+    border-radius: 6px;
+    color: #f5f6f8;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(245, 246, 248, 0.08);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.site-header .repo-link:hover {
+    background: rgba(245, 246, 248, 0.16);
+    border-color: rgba(245, 246, 248, 0.4);
+}
+
+.site-header .repo-link i {
+    font-size: 1.1rem;
+}
+
+main {
+    padding: 4.5rem 0 5rem;
+}
+
+h2 {
+    margin: 0 0 1.5rem;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-heading h2 {
+    margin: 0.35rem 0 0;
+}
+
+.report {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 12px 30px rgba(30, 32, 38, 0.06);
+}
+
+.timeline {
+    position: relative;
+    margin-left: 6rem;
+    padding-left: 2.55rem;
+}
+
+.timeline-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent 0%, var(--border) 2%, var(--border) 98%, transparent 100%);
+}
+
+.timeline-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.timeline-entry {
+    position: relative;
+}
+
+.timeline-dot {
+    position: absolute;
+    top: 2.8rem;
+    left: -2.5rem;
+    z-index: 1;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--background);
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+}
+
+.timeline-date {
+    position: absolute;
+    top: 2.8rem;
+    left: -8.5rem;
+    width: 5rem;
+    transform: translateY(-50%);
+    text-align: right;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+.timeline-date small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+}
+
+.report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    padding: 1.35rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(120deg, #eaeefa, #f8f9fb);
+}
+
+.report-meta strong {
+    display: block;
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.report-block h4 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.report-block ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--muted);
+}
+
+.report-block li+li {
+    margin-top: 0.5rem;
+}
+
+.report-image {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-pending {
+    margin: 0;
+    padding: 2rem;
+    color: var(--muted);
+    font-style: italic;
+}
+
+.report-videos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-video {
+    flex: 1 1 16rem;
+    margin: 0;
+}
+
+.report-video video {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+    background: #000;
+}
+
+.report-video figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.team-section {
+    margin-bottom: 5rem;
+}
+
+.requirements-section {
+    margin-bottom: 5rem;
+}
+
+.requirements-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 12px 30px rgba(30, 32, 38, 0.06);
+}
+
+.requirements-table th {
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.requirements-table td {
+    padding: 0.7rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 0.92rem;
+}
+
+.requirements-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.requirement-category-row {
+    background: linear-gradient(120deg, #eaeefa, #f8f9fb);
+}
+
+.requirement-category-row td:first-child {
+    font-weight: 700;
+}
+
+.requirement-category-row td:nth-child(2) {
+    color: var(--muted);
+}
+
+.requirement-item-row td:first-child {
+    color: var(--muted);
+    padding-left: 2.5rem;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-complete {
+    background: #e3f6e9;
+    color: #1f8a4c;
+}
+
+.status-in-progress {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.status-incomplete {
+    background: #f1f2f4;
+    color: var(--muted);
+}
+
+.student-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.student {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    max-width: 21rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 4px 16px rgba(30, 32, 38, 0.04);
+}
+
+.student-info {
+    min-width: 0;
+}
+
+.student h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.student-role {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.social-link {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 1rem;
+    text-decoration: none;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+    background: var(--accent);
+    color: #fff;
+}
+
+.site-footer {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: min(calc(100% - 2rem), var(--max-width));
+    }
+
+    .site-header {
+        padding: 3rem 0 2.25rem;
+        background-attachment: scroll, scroll;
+    }
+
+    main {
+        padding: 3rem 0 4rem;
+    }
+
+    .section-heading {
+        display: block;
+    }
+
+    .report-meta,
+    .report-grid {
+        padding: 1.5rem;
+    }
+
+    .requirements-table th,
+    .requirements-table td {
+        padding: 0.6rem 1rem;
+    }
+
+    .requirement-item-row td:first-child {
+        padding-left: 1.75rem;
+    }
+
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .timeline {
+        margin: 0;
+        padding: 0;
+    }
+
+    .timeline-spine,
+    .timeline-dot,
+    .timeline-date {
+        display: none;
+    }
+}
