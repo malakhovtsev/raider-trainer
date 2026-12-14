@@ -3,8 +3,7 @@
 An App to track your exercising.
 
 ## Website
-- [Live](https://malakhovtsev.github.io/raider-trainer-website/) 
-- [Repository](https://github.com/malakhovtsev/raider-trainer-website)
+- [Live](https://malakhovtsev.github.io/raider-trainer/)
 
 ## Requirements
 
