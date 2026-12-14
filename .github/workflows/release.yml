@@ -46,10 +46,31 @@ jobs:
       - name: Build with PyInstaller
         run: pyinstaller packaging/raider_trainer.spec --noconfirm
 
+      # Zip the build ourselves, from inside dist/, so the archive's top-level
+      # entry is the RaiderTrainer(.app) folder itself. upload-artifact flattens
+      # a directory's *contents* into the artifact rather than keeping it as a
+      # named folder, which would strip the macOS .app bundle wrapper.
+      - name: Zip build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cd dist
+          zip -r "../RaiderTrainer-${{ matrix.name }}.zip" RaiderTrainer
+
+      - name: Zip build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/RaiderTrainer -DestinationPath "RaiderTrainer-${{ matrix.name }}.zip"
+
+      - name: Zip build (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent RaiderTrainer.app "../RaiderTrainer-${{ matrix.name }}.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: RaiderTrainer-${{ matrix.name }}
-          path: dist/RaiderTrainer
+          path: RaiderTrainer-${{ matrix.name }}.zip
 
   release:
     needs: build
@@ -60,14 +81,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-
-      - name: Zip each platform build
-        run: |
-          cd artifacts
-          for d in */; do
-            name="${d%/}"
-            (cd "$name" && zip -r "../${name}.zip" .)
-          done
+          merge-multiple: true
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

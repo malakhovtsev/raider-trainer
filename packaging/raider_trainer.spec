@@ -1,4 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_all
@@ -60,3 +61,13 @@ coll = COLLECT(
     upx=False,
     name="RaiderTrainer",
 )
+
+# Finder only recognizes a double-clickable app as a .app bundle; without this,
+# macOS just sees a bare Unix executable and opens it as a text file.
+if sys.platform == "darwin":
+    app = BUNDLE(
+        coll,
+        name="RaiderTrainer.app",
+        icon=None,
+        bundle_identifier="com.raidertrainer.app",
+    )
