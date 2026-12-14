@@ -1,6 +1,8 @@
 from pathlib import Path
 
-TUTORIALS_DIR = Path(__file__).parents[2] / "docs" / "images" / "exercises-tutorial"
+from formats import resource_root
+
+TUTORIALS_DIR = resource_root(__file__, 2) / "docs" / "images" / "exercises-tutorial"
 
 # exercise id -> picture showing how to do it
 TUTORIAL_IMAGES = {

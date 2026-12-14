@@ -21,14 +21,14 @@ hiddenimports = []
 # ultralytics, easyocr and cv2 load models/plugins dynamically, so a plain
 # Analysis() scan misses files PyInstaller needs to bundle; collect_all pulls
 # in everything each package ships (data, native libs, hidden imports).
-for pkg in ("ultralytics", "easyocr", "cv2"):
+for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
 
 a = Analysis(
-    [str(SRC / "qt" / "gui.py")],
+    [str(ROOT / "packaging" / "entrypoint.py")],
     pathex=[str(SRC)],
     binaries=binaries,
     datas=datas,
