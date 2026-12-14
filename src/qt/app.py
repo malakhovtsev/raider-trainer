@@ -1,3 +1,4 @@
+from pathlib import Path
 
 from .screen import Screen
 from auth import AuthService, UserRepository, User
@@ -25,7 +26,8 @@ class App:
     def __init__(self):
         self.user = None
         self.screen = Screen()
-        with open("../style/app.qss") as stylesheet:
+        style_path = Path(__file__).parents[2] / "style" / "app.qss"
+        with open(style_path) as stylesheet:
             self.screen.style(stylesheet.read())
         self.auth_service = AuthService(UserRepository())
         self.workout_service = WorkoutService(WorkoutRepository())
