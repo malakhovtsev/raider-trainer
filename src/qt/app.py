@@ -1,5 +1,4 @@
-from pathlib import Path
-
+from formats import resource_root
 from .screen import Screen
 from auth import AuthService, UserRepository, User
 from workouts import WorkoutService, WorkoutRepository
@@ -26,7 +25,7 @@ class App:
     def __init__(self):
         self.user = None
         self.screen = Screen()
-        style_path = Path(__file__).parents[2] / "style" / "app.qss"
+        style_path = resource_root(__file__, 2) / "style" / "app.qss"
         with open(style_path) as stylesheet:
             self.screen.style(stylesheet.read())
         self.auth_service = AuthService(UserRepository())

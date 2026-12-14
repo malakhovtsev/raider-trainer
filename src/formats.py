@@ -1,8 +1,22 @@
 """Building blocks shared by the app's JSON formats: workout plans and performance reports."""
 import json
+import sys
 from pathlib import Path
 
-DATA_DIR = Path(__file__).parents[1] / "data"
+def resource_root(file: str, dev_levels: int) -> Path:
+    """The folder bundled resources (data/, style/, docs/images/, the pose model) live in.
+
+    In a normal run this is `dev_levels` directories above `file`, i.e. the repo root.
+    In a PyInstaller build, bundled code and bundled data files end up in sibling
+    folders on macOS (an app bundle's Contents/Frameworks vs Contents/Resources)
+    instead of together, so frozen mode is resolved separately from dev mode.
+    """
+    if getattr(sys, "frozen", False):
+        base = Path(sys._MEIPASS)
+        return base.parent / "Resources" if sys.platform == "darwin" else base
+    return Path(file).resolve().parents[dev_levels]
+
+DATA_DIR = resource_root(__file__, 1) / "data"
 REST_PERIOD_NAME = "rest_period"
 
 def read_json_file(path: str | Path, error: type[Exception]):
