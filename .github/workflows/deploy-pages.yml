@@ -3,7 +3,6 @@ name: Deploy website to GitHub Pages
 on:
   push:
     branches: [website]
-    paths: [website/**]
   workflow_dispatch:
 
 permissions:
