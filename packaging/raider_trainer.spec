@@ -36,13 +36,19 @@ hiddenimports = []
 # ultralytics, easyocr and cv2 load models/plugins dynamically, so a plain
 # Analysis() scan misses files PyInstaller needs to bundle; collect_all pulls
 # in everything each package ships (data, native libs, hidden imports).
-# Excluding our own packages from Analysis (see OWN_PACKAGES above) also hides
-# PyQt6 from it, since qt/*.py is the only place that imports it.
-for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision", "PyQt6"):
+for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
+
+# Excluding our own packages from Analysis (see OWN_PACKAGES above) also hides
+# PyQt6 from it, since qt/*.py is the only place that imports it. Just hint
+# it as a hidden import rather than collect_all(): PyQt6 ships its own
+# PyInstaller hook that bundles its Qt frameworks correctly once Analysis
+# knows it's needed, and collect_all() duplicated that work, which made
+# PyInstaller try to create the same macOS framework symlink twice.
+hiddenimports += ["PyQt6", "PyQt6.QtCore", "PyQt6.QtGui", "PyQt6.QtWidgets"]
 
 a = Analysis(
     [str(ROOT / "packaging" / "entrypoint.py")],
