@@ -12,22 +12,6 @@ An App to track your exercising, that uses webcam for pose recognition.
 > - **macOS**: right-click the app and choose "Open" (instead of double-clicking) and confirm the warning. If it still won't open, clear the quarantine flag from Terminal: `xattr -cr ~/Downloads/RaiderTrainer.app`
 > - **Windows**: click "More info" then "Run anyway" on the SmartScreen prompt.
 
-## Requirements
-
-- [Specifications](https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC)
-
-- Requirements/Testing Status 
-    - [in Excel](https://raidermailwright-my.sharepoint.com/:x:/g/personal/tuttle_36_wright_edu/IQC4ZmQR85bhQ63KceuUriMUAS8svIz4QiC5Vkd7o-kPxJg?e=vE5M2b) 
-    - [Markdown Version](/docs/Requirements.md)
-
-- [Use Case Diagrams](https://raidermailwright-my.sharepoint.com/:u:/g/personal/tuttle_36_wright_edu/IQCN5t60JDIkQ7q1LHa4ugUEAV7ujp2ZrPL_AX3EnewOHQc?e=GMwqTW)
-
-## Flowchart
-
-Flowchart/diagram of planned architecture of the app
-
-![Raider Trainer flowchart](docs/images/raider-trainer-flowchart.png)
-
 ## Setup
 
 The setup scripts create a python virtual environment to install the dependencies for this project into.
@@ -56,46 +40,38 @@ The first webcam workout downloads the OCR models, so it needs an internet conne
 
 If you're using a python linter or syntax completion tool, you'll have to update the interpreter path to be `.venv/bin/python` so that it can see the installed packages.
 
-## Running the App (with GUI)
+## Running the App
 
-The run scripts contain the commands needed to run the app with GUI in the virtual environment.
+The run scripts contain the commands needed to run the app in the virtual environment.
 
-On Linux:
+With GUI:
 
 ```
 run/linux
-```
-
-On MacOS:
-
-```
 run/mac
-```
-
-On Windows:
-
-```
 run/windows
 ```
 
-Alternatively, you can enter the virtual environment yourself and run:
-
-```
-cd src
-python -m qt.gui
-```
-
-## Running the App (with CLI)
-
-To run the app with CLI instead of GUI, add `_terminal` to the end of the script from `run/` or enter the virtual environment and run:
-
-```
-cd src
-python -m terminal.cli
-```
+With CLI instead, add `_terminal` to the end of the script:
 
 ```
 run/linux_terminal
 run/mac_terminal
 run/windows_terminal
 ```
+
+Alternatively, you can enter the virtual environment yourself and run:
+
+```
+cd src
+python -m qt.gui          # GUI
+python -m terminal.cli    # CLI
+```
+
+## Requirements
+
+Flowchart/diagram of the app's architecture:
+
+![Raider Trainer flowchart](docs/images/raider-trainer-flowchart.png)
+
+Full requirements list and completion status: [docs/Requirements.md](/docs/Requirements.md)
