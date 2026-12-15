@@ -5,6 +5,15 @@ An App to track your exercising.
 ## Website
 - [Live](https://malakhovtsev.github.io/raider-trainer/)
 
+## Download
+
+Prebuilt Windows, macOS, and Linux builds are on the [latest release](https://github.com/malakhovtsev/raider-trainer/releases/latest) — no Python setup needed.
+
+The app isn't code-signed, so your OS will flag it as from an unidentified developer the first time you run it:
+
+- **macOS**: right-click the app and choose "Open" (instead of double-clicking) and confirm the warning. If it still won't open, clear the quarantine flag from Terminal: `xattr -cr ~/Downloads/RaiderTrainer.app`
+- **Windows**: click "More info" then "Run anyway" on the SmartScreen prompt.
+
 ## Requirements
 
 - [Specifications](https://raidermailwright-my.sharepoint.com/:w:/g/personal/badenhop_6_wright_edu/IQAEf2PYb2aHSaE9JBbvHsKSAbgkhz-nkPDbPtC5AQWswzY?e=F8ifZC)
