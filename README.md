@@ -1,13 +1,14 @@
 # Raider Tracker Fitness App
 
-An App to track your exercising.
+An App to track your exercising, that uses webcam for pose recognition.
 
-## Website
-- [Live](https://malakhovtsev.github.io/raider-trainer/)
+## Main Links
 
-## Download
+- [Website](https://malakhovtsev.github.io/raider-trainer/)
 
-Prebuilt Windows, macOS, and Linux builds are on the [latest release](https://github.com/malakhovtsev/raider-trainer/releases/latest) — no Python setup needed.
+### Download
+
+Prebuilt Windows, macOS, and Linux builds are on the [latest release](https://github.com/malakhovtsev/raider-trainer/releases/latest), no Python setup needed.
 
 The app isn't code-signed, so your OS will flag it as from an unidentified developer the first time you run it:
 
