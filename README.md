@@ -5,15 +5,12 @@ An App to track your exercising, that uses webcam for pose recognition.
 ## Main Links
 
 - [Website](https://malakhovtsev.github.io/raider-trainer/)
+- [Download App](https://github.com/malakhovtsev/raider-trainer/releases/latest)
 
-### Download
-
-Prebuilt Windows, macOS, and Linux builds are on the [latest release](https://github.com/malakhovtsev/raider-trainer/releases/latest), no Python setup needed.
-
-The app isn't code-signed, so your OS will flag it as from an unidentified developer the first time you run it:
-
-- **macOS**: right-click the app and choose "Open" (instead of double-clicking) and confirm the warning. If it still won't open, clear the quarantine flag from Terminal: `xattr -cr ~/Downloads/RaiderTrainer.app`
-- **Windows**: click "More info" then "Run anyway" on the SmartScreen prompt.
+> The app isn't code-signed, so your OS will flag it as from an unidentified developer the first time you run it:
+>
+> - **macOS**: right-click the app and choose "Open" (instead of double-clicking) and confirm the warning. If it still won't open, clear the quarantine flag from Terminal: `xattr -cr ~/Downloads/RaiderTrainer.app`
+> - **Windows**: click "More info" then "Run anyway" on the SmartScreen prompt.
 
 ## Requirements
 
