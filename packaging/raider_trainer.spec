@@ -2,10 +2,17 @@
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 ROOT = Path(SPECPATH).parent
 SRC = ROOT / "src"
+
+# Our own packages: static analysis of the import graph has proven flaky
+# across environments (a clean build has silently dropped qt.menus even
+# though nothing imports it dynamically), so every submodule is collected
+# explicitly instead of relying on it. frontend/ and tests/ aren't part of
+# the shipped app.
+OWN_PACKAGES = ["auth", "planning", "pose_track", "qt", "session", "terminal", "webcam", "workouts"]
 
 datas = [
     (str(ROOT / "style"), "style"),
@@ -26,6 +33,10 @@ for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision"):
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
+
+sys.path.insert(0, str(SRC))
+for pkg in OWN_PACKAGES:
+    hiddenimports += collect_submodules(pkg)
 
 a = Analysis(
     [str(ROOT / "packaging" / "entrypoint.py")],
