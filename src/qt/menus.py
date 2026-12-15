@@ -134,14 +134,14 @@ def performance_entry_block(entry: dict, _ = None):
 
     if entry["name"] == "rest_period":
         name_label = QLabel("Rest")
-        description_label = QLabel(f"{entry["duration"]} s")
+        description_label = QLabel(f"{entry['duration']} s")
         layout.addWidget(name_label)
         layout.addStretch()
         layout.addWidget(description_label)
     else:
         name_label = QLabel(entry["name"])
         performance = (entry["reps_complete"] / (entry["reps_complete"] + entry["reps_failed"])) * 100
-        description_label = QLabel(f"({entry["weight"]} lb) {entry["reps_complete"]} done, {entry["reps_failed"]} missed | {performance:.1f} %")
+        description_label = QLabel(f"({entry['weight']} lb) {entry['reps_complete']} done, {entry['reps_failed']} missed | {performance:.1f} %")
         layout.addWidget(name_label)
         layout.addStretch()
         layout.addWidget(description_label)
