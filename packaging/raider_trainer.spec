@@ -2,17 +2,23 @@
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all, collect_submodules
+from PyInstaller.utils.hooks import collect_all
 
 ROOT = Path(SPECPATH).parent
 SRC = ROOT / "src"
 
-# Our own packages: static analysis of the import graph has proven flaky
-# across environments (a clean build has silently dropped qt.menus even
-# though nothing imports it dynamically), so every submodule is collected
-# explicitly instead of relying on it. frontend/ and tests/ aren't part of
-# the shipped app.
+# Our own packages: PyInstaller's import-graph analysis has proven flaky
+# across environments (a build on GitHub's macOS runners has silently
+# dropped qt.menus from the bundle even though it's a plain, statically
+# visible `from .menus import ...`, and collect_submodules() didn't fix it
+# either). Rather than depend on PyInstaller's analysis/collection to get
+# our own pure-Python code right, each package is bundled as plain loose
+# .py files (datas) and excluded from Analysis entirely; entrypoint.py adds
+# that folder to sys.path so the ordinary import system loads them at
+# runtime, the same way `python -m qt.gui` already does in dev. frontend/
+# and tests/ aren't part of the shipped app.
 OWN_PACKAGES = ["auth", "planning", "pose_track", "qt", "session", "terminal", "webcam", "workouts"]
+OWN_MODULES = ["database", "formats"]
 
 datas = [
     (str(ROOT / "style"), "style"),
@@ -22,21 +28,21 @@ datas = [
     (str(ROOT / "data" / "performance_report.json"), "data"),
     (str(ROOT / "yolo26n-pose.pt"), "."),
 ]
+datas += [(str(SRC / pkg), pkg) for pkg in OWN_PACKAGES]
+datas += [(str(SRC / f"{mod}.py"), ".") for mod in OWN_MODULES]
 binaries = []
 hiddenimports = []
 
 # ultralytics, easyocr and cv2 load models/plugins dynamically, so a plain
 # Analysis() scan misses files PyInstaller needs to bundle; collect_all pulls
 # in everything each package ships (data, native libs, hidden imports).
-for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision"):
+# Excluding our own packages from Analysis (see OWN_PACKAGES above) also hides
+# PyQt6 from it, since qt/*.py is the only place that imports it.
+for pkg in ("ultralytics", "easyocr", "cv2", "torch", "torchvision", "PyQt6"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
-
-sys.path.insert(0, str(SRC))
-for pkg in OWN_PACKAGES:
-    hiddenimports += collect_submodules(pkg)
 
 a = Analysis(
     [str(ROOT / "packaging" / "entrypoint.py")],
@@ -47,7 +53,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=OWN_PACKAGES + OWN_MODULES,
     noarchive=False,
 )
 pyz = PYZ(a.pure)
