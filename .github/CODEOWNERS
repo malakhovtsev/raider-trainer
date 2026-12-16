@@ -1,0 +1,3 @@
+# Require a review from the code owner on every change to main.
+# https://docs.github.com/articles/about-codeowners
+* @malakhovtsev
